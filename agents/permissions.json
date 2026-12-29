@@ -1,0 +1,26 @@
+{
+ "permissions": {
+  "defaultMode": "default",
+  "allow": [
+   "Bash(curl -s http://127.0.0.1:8809/*)",
+   "Bash(curl -s \"http://127.0.0.1:8809/*)",
+   "Bash(curl -s 'http://127.0.0.1:8809/*)",
+   "Bash(curl -s -X POST http://127.0.0.1:8809/*)",
+   "Bash(curl -s -X POST \"http://127.0.0.1:8809/*)",
+   "Bash(curl -s -X POST 'http://127.0.0.1:8809/*)",
+   "Bash(head *)",
+   "Bash(tail *)",
+   "Bash(jq *)",
+   "Bash(grep *)",
+   "Bash(wc *)",
+   "Bash(echo *)"
+  ],
+  "deny": [
+   "Edit",
+   "Write",
+   "NotebookEdit",
+   "WebFetch",
+   "WebSearch"
+  ]
+ }
+}

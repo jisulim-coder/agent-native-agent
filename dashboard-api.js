@@ -391,14 +391,19 @@ function createDashboardApi(core, opts) {
     }
   }
   // 방어적 적용: caller id 무시(QA-M5), 키 화이트리스트(QA-m3), done 불리언, 실제 변경 0이면 version 미증가(QA-m2)
-  function applyDiff(diff, ws) {
+  // keepIds: 제안 안에서 서로를 가리키는 항목(이벤트 ↔ 관측 기록)은 붙여 온 id를 그대로 쓴다 — 형식이 맞고 아직 없는 id일 때만
+  function applyDiff(diff, ws, opt = {}) {
     const s = loadData(ws), lists = relgraph.workLists();
     for (const a of diff.add || []) if (!lists.includes(a.list)) throw new Error(`unknown list "${a.list}" — declare its kind in work-ontology.js (declared: ${lists.join(', ') || 'none'})`);
     const summary = { added: 0, updated: 0, removed: 0 };
     const where = (id) => { for (const l of lists) { const i = (s[l] || []).findIndex((x) => x && x.id === id); if (i >= 0) return [l, i]; } return null; };
     (diff.remove || []).forEach((r) => { const w = where(typeof r === 'object' ? r.id : r); if (w) { s[w[0]].splice(w[1], 1); summary.removed++; } });
     (diff.update || []).forEach((u) => { const w = where(u.id); if (w) { assignFields(s[w[0]][w[1]], u); summary.updated++; } });
-    (diff.add || []).forEach((a) => { const it = { id: 'a' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex') }; assignFields(it, a); s[a.list].push(it); summary.added++; });
+    const KEEP_ID = /^[a-z][a-z0-9-]{2,60}$/;
+    (diff.add || []).forEach((a) => {
+      const keep = opt.keepIds && typeof a.id === 'string' && KEEP_ID.test(a.id) && !where(a.id);
+      const it = { id: keep ? a.id : 'a' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex') }; assignFields(it, a); s[a.list].push(it); summary.added++;
+    });
     const changed = summary.added || summary.updated || summary.removed;
     if (changed) { s.version = (s.version || 1) + 1; saveData(s, ws); }
     return { summary, version: s.version, changed };
@@ -576,11 +581,261 @@ function createDashboardApi(core, opts) {
     return out;
   }
 
+  // ---- 공개 경보(NOAA SWPC) → 이벤트 후보 — 바로 넣지 않고 승인 제안으로 올린다 ----
+  const swFeed = require('./sw-feed.js');
+  let swCtx = null, swLast = { at: null, events: 0, pid: null, error: '' };
+  async function swScan(ctx) {
+    const s = loadData(), ps = loadProposals(), have = new Set();
+    for (const l of ['events', 'observations', 'phenomena']) for (const x of s[l] || []) have.add(x.id);
+    for (const pr of ps.proposals) if (pr.status === 'pending' || pr.status === 'failed') for (const a of (pr.diff && pr.diff.add) || []) if (a.id) have.add(a.id);
+    for (const l of ['forecasts', 'verifications']) for (const x of s[l] || []) have.add(x.id);
+    let add, update = [];
+    try {
+      const alerts = await swFeed.alertsJson(), dgd = await swFeed.kpDays().catch(() => null), bins = swFeed.kpBins(dgd);
+      add = swFeed.buildDiff(alerts, [...have]);
+      // SWPC 지자기 예보(예상·경고): 새 것은 추가, 이미 있는 것이 취소됐으면 상태만 바꾼다
+      const fcs = swFeed.swpcForecasts(alerts), byId = new Map((s.forecasts || []).map((x) => [x.id, x]));
+      for (const f of fcs) { if (!have.has(f.id)) add.push(f); else if (f.status === 'cancelled' && byId.get(f.id) && byId.get(f.id).status !== 'cancelled') update.push({ id: f.id, status: 'cancelled' }); }
+      const allFc = [...(s.forecasts || []).filter((x) => !update.some((u) => u.id === x.id)), ...fcs.filter((f) => !byId.has(f.id) || update.some((u) => u.id === f.id))];
+      const allEv = [...(s.events || []), ...add.filter((a) => a.list === 'events')];
+      add.push(...swFeed.verifyForecasts(allFc, bins, have), ...swFeed.verifyStorms(allEv, allFc, have), ...swFeed.radioFollowups(allEv, bins, have));
+      // Type II 후속이 3건 이상 쌓이면 인사이트 후보
+      const fol = [...(s.observations || []), ...add].filter((o) => String(o.id).startsWith('ob-follow-'));
+      if (fol.length >= 3 && !have.has(`in-type2-follow-${fol.length}`)) {
+        const st = fol.filter((o) => /— 폭풍\(/.test(o.title)).length;
+        add.push({ list: 'insights', id: `in-type2-follow-${fol.length}`, title: st ? `Type II 전파 방출 ${fol.length}건 중 ${st}건만 도달 창에 지자기폭풍이 이어졌다` : `Type II 전파 방출 ${fol.length}건 모두 도달 창에 지자기폭풍이 없었다`, events: fol.map((o) => o.event), datasets: ['ds-swpc'],
+          evidence: `속도로 잡은 1AU 도달 창(±12시간)의 실제 Kp 최대: ${fol.map((o) => o.title.replace('도달 창 지자기 반응: ', '')).join(' / ')}. 속도만으로는 도달 여부를 판단하기 어렵고, CME 방향(코로나그래프)을 함께 봐야 한다는 신호예요.`, status: 'candidate', by: 'ana-insight', sample: false });
+      }
+    } catch (e) { swLast = { ...swLast, at: new Date().toISOString(), error: String(e.message || e).slice(0, 200) }; return { ok: false, error: swLast.error }; }
+    const evs = add.filter((a) => a.list === 'events');
+    if (evs.some((e) => e.phenomenon === 'ph-electron') && !have.has('ph-electron'))
+      add.unshift({ list: 'phenomena', id: 'ph-electron', name: '방사선대 고에너지 전자', domain: 'dom-S', desc: '정지궤도 위성 내부대전의 원인' });
+    const cnt = (l) => add.filter((a) => a.list === l).length, nF = cnt('forecasts'), nV = cnt('verifications'), nI = cnt('insights'), nFol = add.filter((a) => String(a.id).startsWith('ob-follow-')).length;
+    swLast = { at: new Date().toISOString(), events: evs.length, items: add.length + update.length, pid: null, error: '' };
+    if (!add.length && !update.length) return { ok: true, events: 0, items: 0 };
+    const vs = add.filter((a) => a.list === 'verifications'), hit = vs.filter((v) => v.outcome === 'hit').length, fa = vs.filter((v) => v.outcome === 'falseAlarm').length, miss = vs.filter((v) => v.outcome === 'miss').length;
+    const parts = [evs.length && `새 이벤트 ${evs.length}건`, nF && `SWPC 지자기 예보 ${nF}건`, update.length && `취소된 예보 ${update.length}건`, nV && `검증 ${nV}건(적중 ${hit} · 오경보 ${fa} · 놓침 ${miss})`, nFol && `Type II 후속 확인 ${nFol}건`, nI && `인사이트 후보 ${nI}건`].filter(Boolean);
+    const pr = { id: nextPid(ps), text: `NOAA SWPC 공개 자료에서: ${parts.join(', ')}`, diff: { add, ...(update.length ? { update } : {}) },
+      why: `NOAA SWPC 경보와 일별 지자기 지수를 다시 읽었어요. ${evs.length ? `이벤트 차트에 없는 경보가 ${evs.length}건 있고, ` : ''}${nF ? `SWPC가 낸 지자기 예상·경고 ${nF}건이 아직 기록되지 않았어요. ` : ''}${nV ? `예보 창이 지난 예보 ${vs.filter((v) => v.forecast && !String(v.id).startsWith('vf-ev-')).length}건과 끝난 폭풍 ${vs.filter((v) => String(v.id).startsWith('vf-ev-')).length}건을 실제 Kp로 채점했어요.` : ''}`,
+      effect: `승인하면 ${parts.join(', ')}이 실제 기록(출처 NOAA SWPC)으로 들어가요. 경보 비교 화면에 SWPC 예보 성적이, 이벤트 차트에 검증과 후속 확인이 붙어요.`,
+      keepIds: true, status: 'pending', ws: curWs(), at: new Date().toISOString() };
+    ps.proposals.push(pr); saveProposals(ps); swLast.pid = pr.id;
+    const fresh = [...evs, ...add.filter((a) => a.list === 'forecasts' && a.status !== 'cancelled')];
+    if (fresh.length) swLast.woke = wakeForItems(fresh, `NOAA SWPC 공개 자료에서 새로 잡힌 것 (승인 제안 #${pr.id})`);
+    const c = ctx || swCtx;
+    if (c) { const entry = c.commit({ role: 'proposal', text: pr.text, src: 'api', pid: pr.id }); c.broadcast({ kind: 'commit', messages: [entry] }); c.broadcast({ kind: 'proposal', proposal: pr }); }
+    return { ok: true, events: evs.length, items: add.length + update.length, pid: pr.id };
+  }
+  // ---- 분야 전문 에이전트 협의 게시판 · 깨우기 ----
+  // 에이전트는 tmux 세션 sw-<id>에서 대기한다(agents/start.sh). 게시판 글의 to에 있는 에이전트를 깨워 그 글을 전한다.
+  // 서로 부르며 끝없이 도는 것을 막으려고, 한 스레드에서 에이전트끼리 깨우는 깊이를 4로 제한한다.
+  const SW_AGENTS = { 'ana-solar': '태양 ANA', 'ana-helio': '태양권 ANA', 'ana-radiation': '방사선 ANA', 'ana-iono': '전리권 ANA', 'ana-geomag': '지자기 ANA' };
+  const SW_WATCH = { 'ana-solar': ['ph-flare', 'ph-ar', 'ph-radio'], 'ana-helio': ['ph-cme', 'ph-sw'], 'ana-radiation': ['ph-sep', 'ph-electron'], 'ana-iono': ['ph-tec', 'ph-scint', 'ph-muf'], 'ana-geomag': ['ph-storm', 'ph-mp', 'ph-drag'] };
+  const TALK_FILE = path.join(path.dirname(EVOLVE_FILE), 'talk.json');
+  const loadTalk = () => { const t = readJsonStrict(TALK_FILE, () => ({ next: 1, messages: [], meta: {} })); return t && Array.isArray(t.messages) ? t : { next: 1, messages: [], meta: {} }; };
+  const saveTalk = (t) => { if (t.messages.length > 3000) t.messages.splice(0, t.messages.length - 3000); writeJsonAtomic(TALK_FILE, t); };
+  const tmuxRun = (args, input) => new Promise((resolve, reject) => { const c = require('node:child_process').execFile('tmux', args, { timeout: 8000 }, (e, out) => (e ? reject(e) : resolve(out))); if (input != null) { c.stdin.end(input); } });
+  async function agentAlive(id) { try { await tmuxRun(['has-session', '-t', `sw-${id}`]); return true; } catch { return false; } }
+  const wakeQ = new Map();   // id → [text…] — 15초 안의 깨움은 하나로 묶는다
+  function wake(id, text) {
+    if (!SW_AGENTS[id]) return;
+    const q = wakeQ.get(id); if (q) { q.push(text); return; }
+    wakeQ.set(id, [text]);
+    setTimeout(async () => {
+      const lines = wakeQ.get(id) || []; wakeQ.delete(id);
+      if (!(await agentAlive(id))) return;
+      const body = `${lines.join('\n\n---\n\n')}\n\n(서버가 깨움 · ${new Date().toISOString().slice(0, 16)}Z — 지침(CLAUDE.md)대로 자료를 보고 게시판에 짧게 답한 뒤 멈추세요.)`;
+      try {
+        const buf = `wake-${id}`;
+        await tmuxRun(['load-buffer', '-b', buf, '-'], body);
+        await tmuxRun(['paste-buffer', '-p', '-d', '-b', buf, '-t', `sw-${id}`]);
+        await new Promise((r) => setTimeout(r, 400));
+        await tmuxRun(['send-keys', '-t', `sw-${id}`, 'Enter']);
+        const t = loadTalk(); (t.meta.woke ||= {})[id] = new Date().toISOString(); const day = new Date().toISOString().slice(0, 10); ((t.meta.wakes ||= {})[day] ||= {})[id] = ((t.meta.wakes[day] || {})[id] || 0) + 1; saveTalk(t);
+      } catch (e) { console.error(`[sw] ${id} 깨우기 실패: ${e.message}`); }
+    }, 15000).unref();
+  }
+  function postTalk(m, c) {
+    const t = loadTalk(), byId = new Map(t.messages.map((x) => [x.id, x]));
+    const parent = m.re ? byId.get(m.re) : null, depth = parent ? (parent.depth || 0) + 1 : 0;
+    const msg = { id: `t${t.next++}`, at: new Date().toISOString(), from: String(m.from || 'person').slice(0, 40), to: (Array.isArray(m.to) ? m.to : []).filter((x) => SW_AGENTS[x]).slice(0, 5),
+      kind: ['note', 'ask', 'answer', 'conclusion', 'brief', 'system'].includes(m.kind) ? m.kind : 'note', event: String(m.event || (parent && parent.event) || '').slice(0, 80), re: parent ? parent.id : '', depth, text: String(m.text || '').slice(0, 2000) };
+    if (!msg.text.trim()) return { error: 'text required' };
+    t.messages.push(msg); saveTalk(t);
+    if (c) c.broadcast({ kind: 'talk', message: msg });
+    const fromAgent = !!SW_AGENTS[msg.from];
+    if (!fromAgent || depth < 4) for (const id of msg.to) if (id !== msg.from)
+      wake(id, `[협의 게시판] ${SW_AGENTS[msg.from] || msg.from}이(가) 당신(${SW_AGENTS[id]})에게 ${msg.kind === 'ask' ? '물었어요' : '알렸어요'} — 글 ${msg.id}${msg.event ? `, 이벤트 ${msg.event}` : ''}\n"${msg.text}"\n답할 때는 re를 "${msg.id}"로 넣으세요.`);
+    return { ok: true, message: msg };
+  }
+  // 새 이벤트·경고가 들어오면 그 현상을 지켜보는 분야 에이전트를 깨운다
+  function wakeForItems(items, why) {
+    const per = {};
+    for (const a of items) {
+      const ph = a.phenomenon || (a.list === 'forecasts' && a.domain === 'dom-G' ? 'ph-storm' : '');
+      for (const [id, phs] of Object.entries(SW_WATCH)) if (phs.includes(ph)) (per[id] ||= []).push(a);
+    }
+    for (const [id, list] of Object.entries(per))
+      wake(id, `[새 자료] ${why}\n${list.slice(0, 8).map((a) => `- ${a.id} · ${a.title}${a.startAt ? ` · ${a.startAt}` : a.at ? ` · ${a.at}` : ''}`).join('\n')}\n(아직 사람 승인 전인 후보예요.) 당신 분야에서 판단하고, 다른 분야가 알아야 하면 그 에이전트를 to에 넣어 게시판에 올리세요.`);
+    return Object.keys(per);
+  }
+  // 매일 08:30 KST(23:30 UTC) 예보 전 협의 — 다섯 분야를 모두 깨운다
+  function morningBrief() {
+    const t = loadTalk(), kstDay = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    if (t.meta.briefDay === kstDay) return false;
+    t.meta.briefDay = kstDay; saveTalk(t);
+    const head = postTalk({ from: 'system', kind: 'brief', text: `${kstDay} 예보 전 협의를 시작해요. 각 분야는 지난 24시간 요약과 오늘 예보에 넣을 한 줄 의견을 올려 주세요. 다른 분야에 영향이 있으면 그 에이전트를 to에 넣어 주세요.` }, swCtx);
+    for (const id of Object.keys(SW_AGENTS)) wake(id, `[아침 예보 전 협의 · ${kstDay}] 지난 24시간 당신 분야 요약과 오늘 예보 한 줄 의견을 게시판에 올리세요(re: "${head.message.id}", kind: "brief"). 다른 분야에 영향이 있으면 그 에이전트를 to에 넣으세요.`);
+    return true;
+  }
+  if (!process.env.ANA_TEST) setInterval(() => { const n = new Date(); if (n.getUTCHours() === 23 && n.getUTCMinutes() >= 30) morningBrief(); }, 60e3).unref();
+
+  const SW_EVERY = Number(process.env.SW_SCAN_MIN || 30) * 60e3;
+  if (SW_EVERY > 0 && !process.env.ANA_TEST) setInterval(() => { if (swCtx) swScan(null).catch(() => {}); }, SW_EVERY).unref();
+
   // ---- 라우트 ----
   const extraApi = (req, res, url, ctx) => routes(req, res, url, ctx);
   async function routes(req, res, url, ctx) {
     const p = url.pathname;
     const { commit, broadcast, csrfOk, jsonBody } = ctx;
+    swCtx = ctx;
+    if (p === '/api/sw/scan' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      return sendJson(res, 200, await swScan(ctx)), true;
+    }
+    if (p === '/api/talk' && req.method === 'GET') {
+      const t = loadTalk(), ev = url.searchParams.get('event'), lim = Math.min(200, Number(url.searchParams.get('limit')) || 60);
+      return sendJson(res, 200, { messages: t.messages.filter((m) => !ev || m.event === ev).slice(-lim), meta: t.meta }), true;
+    }
+    if (p === '/api/talk' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      const r = postTalk(body, ctx); return sendJson(res, r.error ? 400 : 200, r), true;
+    }
+    // 분야 에이전트용 맥락 — 파이프 없이 주소 하나로 필요한 것만(자기 현상의 이벤트와 그 기록, 예보·검증, 최근 Kp, 오늘 경고, 협의 글)
+    // /api/sw/context/<에이전트>[/<이벤트>] — 셸에서 따옴표 없이 쓸 수 있게 ?·& 없는 주소(옛 ?agent=&event= 도 받는다)
+    if ((p === '/api/sw/context' || p.startsWith('/api/sw/context/')) && req.method === 'GET') {
+      const seg = p.slice('/api/sw/context'.length).split('/').filter(Boolean).map(decodeURIComponent);
+      const id = seg[0] || url.searchParams.get('agent') || '', evq = seg[1] || url.searchParams.get('event') || '', S = loadData(), phs = SW_WATCH[id] || [];
+      const evs = (S.events || []).filter((e) => (evq ? e.id === evq : phs.includes(e.phenomenon))).sort((a, b) => String(b.startAt).localeCompare(String(a.startAt))).slice(0, 12);
+      const ids = new Set(evs.map((e) => e.id)), pick = (o, ks) => Object.fromEntries(ks.filter((k) => o[k] != null && o[k] !== '').map((k) => [k, o[k]]));
+      let kp = null, geo = null; try { const d = await swFeed.kpDays(); kp = d.days.slice(-7).map((x) => ({ date: x.date, kpMax: Math.max(...x.planetary.k.filter((v) => v != null)), midMax: Math.max(...x.mid.k.filter((v) => v != null)) })); } catch {}
+      try { geo = swFeed.geoOutlook(await swFeed.alertsJson()).items; } catch {}
+      const t = loadTalk();
+      return sendJson(res, 200, {
+        agent: id, name: SW_AGENTS[id] || '', watches: phs, now: new Date().toISOString(),
+        events: evs.map((e) => pick(e, ['id', 'title', 'phenomenon', 'domains', 'startAt', 'endAt', 'scale', 'status', 'summary', 'sample', 'source'])),
+        observations: (S.observations || []).filter((o) => ids.has(o.event)).map((o) => pick(o, ['id', 'event', 'title', 'value', 'at', 'dataset', 'sample'])),
+        forecasts: (S.forecasts || []).filter((f) => ids.has(f.event) || (phs.includes('ph-storm') && f.domain === 'dom-G')).slice(-15).map((f) => pick(f, ['id', 'title', 'level', 'windowStart', 'windowEnd', 'targetK', 'status', 'source', 'sample'])),
+        verifications: (S.verifications || []).filter((v) => ids.has(v.event) || (S.forecasts || []).some((f) => f.id === v.forecast && f.domain === 'dom-G' && phs.includes('ph-storm'))).slice(-15).map((v) => pick(v, ['id', 'title', 'outcome', 'observedK', 'leadHours', 'event', 'forecast'])),
+        models: (S.models || []).filter((m) => (m.phenomena || []).some((x) => phs.includes(x))).map((m) => pick(m, ['id', 'name', 'stage', 'note'])),
+        kpLast7Days: kp, swpcToday: geo,
+        talk: t.messages.filter((m) => m.to.includes(id) || m.from === id || (evq && m.event === evq)).slice(-12),
+      }), true;
+    }
+    // 3D용 실제 이미지 — 태양: NASA SDO 최신(AIA 193), 지구: NASA EPIC 최신 중 한반도 쪽. 받아서 저장해 두고(끊겨도 마지막 것) 주기적으로 새로 받는다
+    if (p.startsWith('/api/sw/img/') && req.method === 'GET') {
+      const fs = require('node:fs'), name = p.slice('/api/sw/img/'.length); if (!['sun', 'earth'].includes(name)) return sendJson(res, 404, { error: 'unknown image' }), true;
+      const dir = path.join(path.dirname(EVOLVE_FILE), 'sw-img'), file = path.join(dir, `${name}.jpg`), meta = path.join(dir, `${name}.json`);
+      let st = null; try { st = fs.statSync(file); } catch {}
+      if (!st || Date.now() - st.mtimeMs > (name === 'sun' ? 3600e3 : 6 * 3600e3)) {
+        try {
+          fs.mkdirSync(dir, { recursive: true });
+          let url0, info;
+          if (name === 'sun') { url0 = 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg'; info = { source: 'NASA SDO/AIA 193Å (최신)', url: url0 }; }
+          else {
+            const list = await (await fetch('https://epic.gsfc.nasa.gov/api/natural', { signal: AbortSignal.timeout(15000) })).json();
+            const b = list.reduce((m, x) => (Math.abs(x.centroid_coordinates.lon - 128) < Math.abs(m.centroid_coordinates.lon - 128) ? x : m), list[0]);
+            const d = b.date.slice(0, 10).replace(/-/g, '/'); url0 = `https://epic.gsfc.nasa.gov/archive/natural/${d}/jpg/${b.image}.jpg`; info = { source: `NASA EPIC (DSCOVR) ${b.date} UTC`, url: url0 };
+          }
+          const r = await fetch(url0, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`${r.status}`);
+          fs.writeFileSync(file, Buffer.from(await r.arrayBuffer())); fs.writeFileSync(meta, JSON.stringify({ ...info, fetchedAt: new Date().toISOString() }));
+        } catch (e) { if (!st) return sendJson(res, 502, { error: `image fetch failed: ${e.message}` }), true; }
+      }
+      if (url.searchParams.get('meta')) { try { return sendJson(res, 200, JSON.parse(fs.readFileSync(meta, 'utf8'))), true; } catch { return sendJson(res, 200, {}), true; } }
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=600' }); res.end(fs.readFileSync(file)); return true;
+    }
+    // 운영 지표 — 승인 대기 시간, ANA별 호출 수(추론 소요 산정 근거), 공개 자료 수집 상태
+    if (p === '/api/sw/ops' && req.method === 'GET') {
+      const ps = loadProposals().proposals, done = ps.filter((x) => x.decidedAt && x.at), pend = ps.filter((x) => x.status === 'pending');
+      const waitH = done.map((x) => (Date.parse(x.decidedAt) - Date.parse(x.at)) / 36e5).filter((x) => x >= 0);
+      const t = loadTalk(), since = Date.now() - 7 * 864e5, msgs = t.messages.filter((m) => Date.parse(m.at) >= since);
+      const per = {}; for (const id of Object.keys(SW_AGENTS)) per[id] = { name: SW_AGENTS[id], wakes7d: Object.entries(t.meta.wakes || {}).filter(([d]) => Date.parse(d) >= since - 864e5).reduce((a, [, v]) => a + (v[id] || 0), 0), said7d: msgs.filter((m) => m.from === id).length };
+      return sendJson(res, 200, { proposals: { decided: done.length, pending: pend.length, avgWaitH: waitH.length ? waitH.reduce((a, b) => a + b, 0) / waitH.length : null, oldestPendingH: pend.length ? (Date.now() - Math.min(...pend.map((x) => Date.parse(x.at)))) / 36e5 : null },
+        agents: per, scan: swLast, every: SW_EVERY / 60e3 }), true;
+    }
+    // ---- 기획서: 섹션별 편집 · 판 이력 · 검토 의견 (.ana/plan.json) ----
+    //   GET  /api/sw/plan[?v=n]                         현재(또는 n판) 섹션 + 판 목록 + 의견
+    //   POST /api/sw/plan {sections?|section?:{id,md,title?}, note, source}   새 판 저장(섹션 하나만 바꿔도 됨)
+    //   POST /api/sw/plan/restore {v}                    옛 판을 새 판으로 되살림
+    //   POST /api/sw/plan/comment {section, text, by, quote?} · /api/sw/plan/comment/resolve {id, reopen?}
+    if (p.startsWith('/api/sw/plan')) {
+      const PLAN_FILE = path.join(path.dirname(EVOLVE_FILE), 'plan.json');
+      const load = () => { const d = readJsonStrict(PLAN_FILE, () => ({ title: '', versions: [], comments: [], nextC: 1 })); return d && Array.isArray(d.versions) ? d : { title: '', versions: [], comments: [], nextC: 1 }; };
+      const save = (d) => writeJsonAtomic(PLAN_FILE, d);
+      const who0 = (b) => String((b && b.by) || who(req) || actor(req) || '사람').slice(0, 60);
+      const cur = (d) => d.versions[d.versions.length - 1] || null;
+      if (p === '/api/sw/plan' && req.method === 'GET') {
+        const d = load(), vq = Number(url.searchParams.get('v')), v = vq ? d.versions.find((x) => x.v === vq) : cur(d);
+        return sendJson(res, 200, { title: d.title, current: v, history: d.versions.map(({ v: n, at, by, source, note, changed }) => ({ v: n, at, by, source, note, changed })).reverse(), comments: d.comments }), true;
+      }
+      if (req.method !== 'POST') return sendJson(res, 405, { error: 'method not allowed' }), true;
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const body = await jsonBody(req, res); if (!body) return true;
+      const d = load(), c0 = cur(d);
+      const push = (sections, note, source, changed) => {
+        const v = { v: (c0 ? c0.v : 0) + 1, at: new Date().toISOString(), by: who0(body), source: source === 'agent' ? 'agent' : 'person', note: String(note || '').slice(0, 300), changed: changed || [], sections };
+        d.versions.push(v); if (d.versions.length > 300) d.versions.splice(0, d.versions.length - 300); save(d);
+        if (ctx.broadcast) ctx.broadcast({ kind: 'plan', v: v.v });
+        return v;
+      };
+      if (p === '/api/sw/plan') {
+        if (body.title) d.title = String(body.title).slice(0, 200);
+        let secs, changed;
+        if (Array.isArray(body.sections)) { secs = body.sections.map((x) => ({ id: String(x.id).slice(0, 20), title: String(x.title || '').slice(0, 200), md: String(x.md || '').slice(0, 200000) })); changed = secs.map((x) => x.id); }
+        else if (body.section && c0) {
+          const sec = body.section, i = c0.sections.findIndex((x) => x.id === sec.id); if (i < 0) return sendJson(res, 404, { error: 'unknown section' }), true;
+          secs = c0.sections.map((x) => ({ ...x })); secs[i] = { ...secs[i], md: String(sec.md || '').slice(0, 200000), ...(sec.title ? { title: String(sec.title).slice(0, 200) } : {}) }; changed = [sec.id];
+          if (secs[i].md === c0.sections[i].md && secs[i].title === c0.sections[i].title) return sendJson(res, 200, { ok: true, unchanged: true, v: c0.v }), true;
+        } else return sendJson(res, 400, { error: 'sections or section required' }), true;
+        const v = push(secs, body.note, body.source, changed); audit(actor(req), 'plan.save', `v${v.v} ${changed.join(',')}`);
+        return sendJson(res, 200, { ok: true, v: v.v }), true;
+      }
+      if (p === '/api/sw/plan/restore') {
+        const old = d.versions.find((x) => x.v === Number(body.v)); if (!old) return sendJson(res, 404, { error: 'no such version' }), true;
+        const v = push(old.sections.map((x) => ({ ...x })), `${old.v}판으로 되돌림`, 'person', old.sections.map((x) => x.id));
+        return sendJson(res, 200, { ok: true, v: v.v }), true;
+      }
+      if (p === '/api/sw/plan/comment') {
+        const text = String(body.text || '').trim(); if (!text || !body.section) return sendJson(res, 400, { error: 'section and text required' }), true;
+        const cm = { id: `c${d.nextC++}`, section: String(body.section).slice(0, 20), text: text.slice(0, 4000), quote: String(body.quote || '').slice(0, 500), by: who0(body), source: body.source === 'agent' ? 'agent' : 'person', at: new Date().toISOString(), v: c0 ? c0.v : 0, status: 'open' };
+        d.comments.push(cm); save(d); if (ctx.broadcast) ctx.broadcast({ kind: 'plan', comment: cm.id });
+        return sendJson(res, 200, { ok: true, comment: cm }), true;
+      }
+      if (p === '/api/sw/plan/comment/resolve') {
+        const cm = d.comments.find((x) => x.id === body.id); if (!cm) return sendJson(res, 404, { error: 'no such comment' }), true;
+        cm.status = body.reopen ? 'open' : 'resolved'; cm.resolvedAt = new Date().toISOString(); cm.resolvedBy = who0(body); save(d);
+        return sendJson(res, 200, { ok: true }), true;
+      }
+      return sendJson(res, 404, { error: 'not found' }), true;
+    }
+    if (p === '/api/sw/agents' && req.method === 'GET') {
+      const t = loadTalk(), out = [];
+      for (const [id, name] of Object.entries(SW_AGENTS)) { const last = [...t.messages].reverse().find((m) => m.from === id); out.push({ id, name, alive: await agentAlive(id), woke: (t.meta.woke || {})[id] || null, lastSaid: last ? last.at : null, pending: wakeQ.has(id) }); }
+      return sendJson(res, 200, { agents: out, briefDay: t.meta.briefDay || null }), true;
+    }
+    if (p === '/api/sw/brief' && req.method === 'POST') {
+      if (!csrfOk(req)) return sendJson(res, 403, { error: 'forbidden (origin/content-type)' }), true;
+      const t = loadTalk(); delete t.meta.briefDay; saveTalk(t);
+      return sendJson(res, 200, { ok: morningBrief() }), true;
+    }
+    if (p === '/api/sw/geo-outlook' && req.method === 'GET') {
+      try { return sendJson(res, 200, { source: swFeed.ALERTS_URL, ...swFeed.geoOutlook(await swFeed.alertsJson()) }), true; } catch (e) { return sendJson(res, 502, { error: String(e.message || e).slice(0, 200) }), true; }
+    }
+    if (p === '/api/sw/kp' && req.method === 'GET') {
+      try { return sendJson(res, 200, await swFeed.kpDays()), true; } catch (e) { return sendJson(res, 502, { error: String(e.message || e).slice(0, 200) }), true; }
+    }
+    if (p === '/api/sw/scan' && req.method === 'GET') return sendJson(res, 200, { ...swLast, every: SW_EVERY / 60e3 }), true;
 
     // ---- 내 계정 ----
     if (p === '/api/me' && req.method === 'GET') {
@@ -826,7 +1081,7 @@ function createDashboardApi(core, opts) {
       if (!text && !hasDiff(body.diff)) return sendJson(res, 400, { error: 'text or diff required' }), true;
       if (hasDiff(body.diff)) {
         const ps = loadProposals();
-        const pr = { id: nextPid(ps), text: text || 'Change proposal', diff: body.diff, ...plainFields(body), status: 'pending', ws: curWs(), at: new Date().toISOString() };
+        const pr = { id: nextPid(ps), text: text || 'Change proposal', diff: body.diff, ...plainFields(body), ...(body.keepIds === true ? { keepIds: true } : {}), status: 'pending', ws: curWs(), at: new Date().toISOString() };
         ps.proposals.push(pr); saveProposals(ps);
         const entry = commit({ role: 'proposal', text: pr.text, src: 'api', pid: pr.id });
         broadcast({ kind: 'commit', messages: [entry] });
@@ -852,7 +1107,7 @@ function createDashboardApi(core, opts) {
         // 상태를 먼저 마킹·저장(부분 실패 시 이중 적용 방지 — QA/BE-M8), 그다음 적용
         pr.status = 'applying'; saveProposals(ps);
         let result;
-        try { result = applyDiff(pr.diff, pr.ws || DEFAULT_WS); }
+        try { result = applyDiff(pr.diff, pr.ws || DEFAULT_WS, { keepIds: !!pr.keepIds }); }
         catch (e) {   // 실패는 '대기'로 조용히 되돌리지 않고 Failed로 남긴다(이유와 함께) — 다시 시도하거나 거절할 수 있다
           pr.status = 'failed'; pr.failReason = String(e.message || e).replace(/'\/[^']*\/([^'/]+)'/g, "'$1'").replace(/(^|\s)\/\S*\/([^\s/]+)/g, '$1$2').slice(0, 300);   // 긴 절대 경로는 파일 이름만
           pr.decidedAt = new Date().toISOString(); saveProposals(ps);

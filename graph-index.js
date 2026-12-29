@@ -161,8 +161,9 @@ function createGraph({ loadData, loadKnowledge, loadDocs, dataFileOf }) {
     const newTypes = [...tally(g(ws).edges.filter((e) => e.newType), 'type')].map(([type, count]) => ({ type, count }));
     return {
       kinds: st.kinds, types: st.types, newLinkTypes: newTypes,
+      // optional 관계는 비어 있어도 정상(예: 맨 처음 이벤트의 원인)이라 세지 않는다
       // 흐름이 끊긴 곳 = 선언된 관계마다, 출발 종류의 항목 중 그 관계가 하나도 없는 것(열린 것만) — { dueOn: [{id,title}…], … }
-      gaps: Object.fromEntries(W.relations.filter((r) => (r.from || []).length && !r.from.includes('*')).map((r) => [r.id,
+      gaps: Object.fromEntries(W.relations.filter((r) => (r.from || []).length && !r.from.includes('*') && !r.optional).map((r) => [r.id,
         openOnly(r.from.flatMap((kind) => db.orphans({ scope: ws, kind, type: r.id, side: 'out' }))).slice(0, 50)]).filter(([, v]) => v.length)),
     };
   }
