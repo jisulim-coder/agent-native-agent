@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" href="/ana-logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+
 /* =========================================================================
    ANA 대시보드 — 좌: 할일/일정/메모/진화 4탭, 우: 접이식 채팅 사이드바
    AIFactory/Assiworks 디자인 시스템 토큰(github.com/aifactory-team/design-system)을 따르되
@@ -1638,6 +1639,324 @@ html.kb-open .chat-dock .composer { margin-bottom: 2px; }
 
 }
 
+
+:root[data-theme="dark"] {
+    --bg: #18181B; --surface: #1F1F23; --surface-2: #27272A;
+    --text: #FAFAFA; --text-sub: #D4D4D8; --text-weak: #A1A1AA;
+    --line: #3F3F46; --line-2: #2E2E33;
+    --acc: #7D99EE; --acc-weak: #1C2748;
+    --danger-bg: #4A1A18; --danger: #FF9B93; --success-bg: #143D2A; --success: #5BE2A0;
+    --warm-bg: #4A3115; --warm-fg: #FFC489;
+    --acc-strong: #B4C5F6; --sh-card: 0 1px 3px rgba(0,0,0,.4);
+   color-scheme: dark; }
+
+/* ---- 큰 화면 배치: 메뉴는 왼쪽, 대시보드는 남는 화면을 여백 없이 채운다 ---- */
+:root { --nav-w: 200px; --dv-tint: #EDF1FB; --dv-lane: #DCE4F8; --dv-ink: #0A0C14; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { --dv-tint: #1B2236; --dv-lane: #242E49; --dv-ink: #08090E; } }
+:root[data-mode="dark"] { --dv-tint: #1B2236; --dv-lane: #242E49; --dv-ink: #08090E; }
+@media (min-width: 1101px) {
+  #swArea .sw-side { position: fixed; inset: var(--sw-top) auto 0 0; z-index: 31; width: var(--nav-w); flex-direction: column; flex-wrap: nowrap; gap: 6px; padding: 22px 20px; border-bottom: 0; border-right: 1px solid var(--line); }
+  #swArea .sw-side b { padding-right: 4px; font-size: 15px; line-height: 1.4; word-break: keep-all; } #swArea .sw-side .ro { font-weight: 600; }
+  #swArea .sw-side span:last-child { line-height: 1.5; word-break: keep-all; }
+  .nav-th { align-self: stretch; margin: auto -20px 6px; padding: 0 20px; height: 40px; }
+  #workView .wrap { margin: 0 0 0 var(--nav-w); max-width: 1480px; padding: 24px 28px 48px; }
+  #swArea .sw-side .subtabs { position: static; display: flex; width: auto; z-index: auto; margin: 4px -20px 0; padding: 0; flex-direction: column; gap: 0; background: none; border: 0; overflow: visible; }
+  #swArea .subtabs button { height: 40px; padding: 0 20px; font-size: clamp(14px, 0.3vw + 8.3px, 16px); justify-content: flex-start; font-weight: 600; color: var(--text-sub); }
+  #swArea .subtabs button:hover { background: var(--surface-2); color: var(--text); }
+  #swArea .subtabs button.on { background: var(--text); color: var(--surface); }
+  #swArea .subtabs button.on::after { display: none; }
+  #workView .wrap:has([data-subsec="dash"]:not([hidden])) { max-width: none; padding: 0; }
+}
+@media (min-width: 1101px) and (max-height: 760px) { #swArea .sw-side { padding-top: 14px; padding-bottom: 14px; }  #swArea .subtabs button { height: 34px; } #swArea .sw-side span:last-child { font-size: 12px; } }
+/* 메뉴 접기: 접으면 아이콘만 남고 본문이 그만큼 넓어진다 */
+.nav-tg { display: none; }
+.nav-th { display: flex; align-items: center; gap: 12px; color: var(--text-sub); font-size: 14px; font-weight: 600; } .nav-th:hover { color: var(--text); }
+.nav-th svg { flex: none; width: 20px; height: 20px; } .nav-th em { font-style: normal; }
+.nav-th i { position: relative; width: 34px; height: 20px; margin-left: auto; border-radius: 10px; background: var(--text-weak); } .nav-th i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); }
+.nav-th[aria-checked="true"] i { background: #AFC1FF; } .nav-th[aria-checked="true"] i::after { left: 17px; background: #0A0C14; }
+@media (min-width: 1101px) {
+  :root.nav-min { --nav-w: 64px; }
+  .nav-tg { display: grid; place-items: center; position: absolute; top: 20px; right: -15px; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(10,12,20,.18); } .nav-tg:hover { background: var(--text); color: var(--surface); }
+  .nav-tg svg { width: 16px; height: 16px; } .nav-min .nav-tg svg { transform: scaleX(-1); }
+  .nav-min #swArea .sw-side b, .nav-min #swArea .sw-side span, .nav-min .nav-th em, .nav-min .nav-th i { display: none; } .nav-min .nav-th { justify-content: center; padding: 0; margin-bottom: 0; }
+  #swArea .subtabs button { gap: 12px; } #swArea .subtabs button::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--ic) center/contain no-repeat; mask: var(--ic) center/contain no-repeat; }
+  .nav-min #swArea .subtabs button { padding: 0; gap: 0; justify-content: center; font-size: 0; }
+  #swArea .subtabs button[data-k="dash"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="insight"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M8 15a6 6 0 1 1 8 0z'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="events"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="fcst"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h10l4 4v14H5zM9 12h6M9 16h6'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="svc"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="kcmp"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 20V10M12 20V4M17 20v-7'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="score"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="map"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 8l8 8'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="assets"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="arch"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E"); }
+  #swArea .subtabs button[data-k="plan"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h14v16H5zM9 4v16'/%3E%3C/svg%3E"); }
+}
+/* 대시보드 틀. 글자는 화면이 클수록 조금 커진다 */
+#swArea .dv { --fs: clamp(14px, 0.4vw + 8.2px, 18px); --dR: #B8510B; --dS: #C02659; --dG: #2459BE; --dI: #0B7A5E; --px: clamp(20px, 1.7vw, 40px); --big: clamp(84px, 11.6vh, 144px);
+  display: grid; font-size: var(--fs); line-height: 1.45; background: var(--surface); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) #swArea .dv { --dR: #FF9A52; --dS: #FF7FA6; --dG: #86AEFF; --dI: #4FD1AC; } }
+:root[data-mode="dark"] #swArea .dv { --dR: #FF9A52; --dS: #FF7FA6; --dG: #86AEFF; --dI: #4FD1AC; }
+#swArea .dv > * { min-width: 0; min-height: 0; }
+#swArea .dv h3 { margin: 0; font-size: 1.08em; font-weight: 700; letter-spacing: -0.01em; }
+/* 가장 강하게: 지금 가장 높은 등급 */
+#swArea .dv-hero { container-type: inline-size; display: flex; flex-direction: column; background: var(--dv-tint); }
+/* 구역 제목: 따로 줄을 차지하지 않고 그래프 머리줄, 표 머리줄 안에 넣는다 */
+.dv-bar { display: flex; align-items: center; gap: 10px; min-height: clamp(36px, 4.6vh, 54px); padding: 0 var(--px); color: var(--text-sub); } .dv-bar h3 { color: var(--text); }
+.dv-bar .lg { display: flex; align-items: center; gap: 6px; margin-left: auto; } .dv-bar .lg i { width: 11px; height: 11px; border-radius: 50%; background: var(--text-sub); } .dv-bar .lg i.s { margin-left: 12px; background: none; border: 1.5px dashed var(--text-sub); }
+.dv-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(10px, 1.5vh, 20px) clamp(18px, 1.5vw, 32px); padding: clamp(14px, 2.2vh, 32px) var(--px) clamp(14px, 2.2vh, 30px); align-items: center; background: var(--surface); }
+#swArea .dv-top .k { font-size: 1em; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--text-sub); } .dv-cnt { padding-left: clamp(0px, 5vw - 90px, 48px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 분야 선택: 네 칸이 같은 크기로 자리를 지키고, 고른 칸만 분야 색으로 채운다 */
+.dv-peak { display: grid; grid-template-columns: repeat(4, clamp(76px, 5vw, 128px)); gap: 6px; height: var(--big); }
+#swArea .dv-peak button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--big) * .05); min-width: 0; padding: 0; border-radius: 8px; background: var(--dv-tint); color: var(--text-sub); font-size: var(--fs); white-space: nowrap; cursor: pointer; } #swArea .dv-peak button:hover { background: var(--dv-lane); }
+.dv-peak span { font-size: .9em; line-height: 1.3; font-weight: 500; } .dv-peak i { font-style: normal; font-weight: 800; color: var(--dc); }
+.dv-peak b { display: grid; place-items: center; height: calc(var(--big) * .42); font-size: 1.05em; line-height: 1; font-weight: 600; color: var(--text-sub); } .dv-peak b.lv { font-size: calc(var(--big) * .42); font-weight: 700; letter-spacing: -0.03em; color: var(--dc); }
+#swArea .dv-peak button[aria-pressed="true"] { background: var(--dc); } .dv-peak [aria-pressed="true"] :is(span, i, b, b.lv) { color: var(--surface); }
+.dv-brief { min-width: 0; } .dv-brief .t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #swArea .dv-brief dl { flex-wrap: nowrap; } .dv-brief dl > div { flex: none; } .dv-brief dl > div:last-child { flex: 0 1 auto; min-width: 0; } .dv-brief dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dv-top .t { display: block; padding: 0; text-align: left; font-size: 1.6em; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; } .dv-brief button.t:hover { text-decoration: underline; } .dv-brief div.t { color: var(--text-sub); }
+.dv-top dl { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 1.2vw, 40px); margin: clamp(4px, .8vh, 10px) 0 0; } .dv-top dt { font-size: .9em; color: var(--text-sub); } .dv-top dd { margin: 0; font-weight: 600; }
+/* 좁은 화면: 건수 세부를 접고 간격을 줄여 분야 설명 자리를 만든다 */
+@container (max-width: 860px) { #swArea .dv-cnt dl { visibility: hidden; width: 0; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; } .dv-cnt { padding-left: 0; } #swArea .dv-brief dl { gap: 4px 16px; } .dv-peak { grid-template-columns: repeat(4, 66px); gap: 4px; } }
+/* 30일 그래프 */
+#swArea .dv .sw-tlwrap { flex: 1; min-height: 128px; overflow: visible; background: var(--dv-lane); }
+#swArea .dv .sw-tlwrap svg { position: absolute; inset: 0; min-width: 0; width: 100%; height: 100%; }
+#swArea .dv .sw-tlwrap text { font-size: var(--fs); } #swArea .dv .sw-tlwrap .lane { font-size: 1.15em; font-weight: 800; }
+#swArea .dv .sw-tlwrap .ax { fill: var(--text-sub); } #swArea .dv .sw-tlwrap .grid { stroke: var(--dv-tint); }
+#swArea .dv .sw-tlwrap .lab { font-weight: 500; paint-order: stroke; stroke: var(--dv-lane); stroke-width: 5px; stroke-linejoin: round; } #swArea .dv .sw-tlwrap .lab.lv { font-weight: 700; }
+#swArea .dv .sw-tlwrap .mk { stroke: var(--dv-lane); } #swArea .dv .sw-tlwrap .mk.sample { stroke: var(--text-sub); }
+/* 분야별 현황: 한 줄에 한 분야. 선 없이 줄 간격으로만 나눈다 */
+#swArea .dv-doms { container-type: inline-size; padding: 0 var(--px) clamp(4px, 1vh, 14px); }
+.dv-tbl table { width: calc(100% + 2 * var(--px)); margin: 0 calc(-1 * var(--px)); border-collapse: collapse; }
+.dv-tbl th, .dv-tbl td { text-align: left; vertical-align: middle; padding: clamp(7px, 1.25vh, 17px) clamp(14px, 1.6vw, 36px) clamp(7px, 1.25vh, 17px) 0; font-size: 1.06em; line-height: 1.4; word-break: keep-all; }
+.dv-tbl th:first-child { padding-left: var(--px); } .dv-tbl th:last-child, .dv-tbl td:last-child { padding-right: var(--px); }
+.dv-tbl thead th { height: clamp(36px, 4.6vh, 54px); padding-top: 0; padding-bottom: 0; font-size: 1em; font-weight: 500; color: var(--text-sub); background: var(--dv-tint); white-space: nowrap; }
+.dv-tbl thead .ti { font-size: 1.08em; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.dv-tbl small { display: block; margin-top: 2px; font-size: .9em; font-weight: 400; color: var(--text-sub); }
+.dv-tbl tbody th { font-weight: 700; } .dv-tbl .dm { display: flex; align-items: center; } .dv-tbl .dm i { flex: none; width: 1.25em; font-style: normal; font-size: 1.5em; line-height: 1; font-weight: 800; color: var(--dc); }
+.dv-tbl .g { white-space: nowrap; } .dv-tbl .g b { display: block; font-size: clamp(24px, 3.4vh, 42px); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; } .dv-tbl .g.q b { font-size: 1em; line-height: 1.4; font-weight: 500; letter-spacing: 0; color: var(--text-sub); }
+.dv-tbl .m { display: flex; gap: 3px; margin-top: 6px; } .dv-tbl .m b { flex: none; width: 16px; height: 5px; background: var(--line); } .dv-tbl .m b.f { background: var(--text); } .dv-tbl .m.no, .dv-tbl .q .m { display: none; }
+.dv-tbl .e button { padding: 0; text-align: left; font-size: 1em; line-height: inherit; font-weight: 600; } .dv-tbl .e button:hover { text-decoration: underline; }
+.dv-tbl .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .dv-tbl td.num { font-weight: 600; } .dv-tbl td.w { color: var(--danger); } .dv-tbl td.n { color: var(--text-sub); font-weight: 400; }
+@container (max-width: 700px) { .dv-tbl tbody th small { display: none; } .dv-tbl th:not(:last-child), .dv-tbl td:not(:last-child) { padding-right: 10px; } .dv-tbl thead th { letter-spacing: -0.02em; } }
+/* 가장 약하게: 자료 상태. 오른쪽 끝은 ANA 대화 버튼 자리로 비운다 */
+#swArea .dv-src { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: center; align-content: center; padding: 10px 92px 10px var(--px); font-size: 13px; color: var(--text-weak); } .dv-src .late { color: var(--text-sub); }
+/* 3D: 그림이 남는 높이를 가져가고 버튼 줄은 자기 높이를 지킨다 */
+#swArea .dv .sw-3d { container-type: inline-size; padding: 0; background: var(--dv-ink); color: #F4F6FC; display: flex; flex-direction: column; }
+#swArea .dv .sw-3d > :not(.sw-3dbox) { flex: none; margin: 0 20px; min-width: 0; }
+#swArea .dv .sw-3d .sw-ch { display: block; padding: clamp(14px, 2.2vh, 32px) 0 0; }
+#swArea .dv .sw-3d h3 { font-size: 1em; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: #A9B1C6; }
+#swArea .dv .sw-3d select { display: block; field-sizing: content; max-width: calc(100% + 10px); height: auto; margin: 2px 0 0 -10px; padding: 3px 38px 3px 10px; font: inherit; font-size: 1.35em; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; -webkit-appearance: none; appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A9B1C6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px; color: #F4F6FC; border: 0; border-radius: 6px; text-overflow: ellipsis; cursor: pointer; }
+#swArea .dv .sw-3d select:hover { background-color: #1B1F2C; } #swArea .dv .sw-3d option { font-size: 14px; font-weight: 500; background: #1B1F2C; color: #F4F6FC; }
+/* 수치 줄: 폭이 넓어져도 간격은 그대로 */
+#swArea .dv .sw-3d .dv-facts { display: flex; flex-wrap: wrap; gap: 8px clamp(20px, 1.7vw, 40px); margin-top: clamp(4px, .8vh, 10px); font-variant-numeric: tabular-nums; }
+.dv-facts dt { font-size: .9em; color: #A9B1C6; } .dv-facts dd { margin: 0; font-weight: 600; white-space: nowrap; } .dv-facts dd.q { font-weight: 500; color: #A9B1C6; }
+.dv-facts dd.ok::before, .dv-facts dd.w::before, .dv-facts dd.g::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #3ED598; } .dv-facts dd.w::before { background: #FF9A4D; } .dv-facts dd.g::before { background: #FF6B61; }
+@container (max-width: 420px) { #swArea .dv .sw-3d .dv-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 32px; } }
+#swArea .dv .sw-3dbox { flex: 1 1 260px; min-height: 0; overflow: hidden; }
+#swArea .dv #sw3d { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: none; cursor: grab; } #swArea .dv #sw3d:active { cursor: grabbing; }
+.dv-warn { position: absolute; left: 20px; top: 14px; padding: 4px 10px; border-radius: 4px; font-weight: 600; background: #A94E0C; color: #fff; pointer-events: none; } .dv-warn.g { background: #C62F27; } .dv-warn:empty { display: none; }
+.dv-hint { position: absolute; left: 20px; bottom: 12px; font-size: 13px; color: #A9B1C6; pointer-events: none; }
+/* 보기 버튼: 그림 오른쪽 아래에 한 묶음으로 */
+#swArea .dv .sw-zoom { position: absolute; right: 20px; bottom: 12px; display: flex; flex-direction: column; gap: 0; border-radius: 8px; overflow: hidden; background: #1B1F2C; }
+#swArea .dv .sw-zoom button { display: grid; place-items: center; padding: 0; width: 40px; height: 40px; border-radius: 0; box-shadow: none; background: none; color: #F4F6FC; } #swArea .dv .sw-zoom button + button { border-top: 1px solid #323849; } #swArea .dv .sw-zoom button:hover { background: #2C3244; } #swArea .dv .sw-zoom svg { width: 20px; height: 20px; }
+/* 재생 줄 */
+#swArea .dv .sw-3dctl { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 0 6px; margin-top: 0; font-size: 1em; color: #A9B1C6; }
+#swArea .dv .sw-play { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; border-radius: 50%; box-shadow: none; background: #F4F6FC; color: #0A0C14; } #swArea .dv .sw-play:hover { background: #fff; } #swArea .dv .sw-play svg { width: 24px; height: 24px; }
+.dv-seek { position: relative; height: 44px; --p: 0; }
+#swArea .dv .dv-seek input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; min-width: 0; height: 44px; margin: 0; background: none; cursor: pointer; }
+.dv-seek input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(#AFC1FF, #AFC1FF) 0 / calc(8px + var(--p) * (100% - 16px)) 100% no-repeat #323849; }
+.dv-seek input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border: 0; border-radius: 50%; background: #F4F6FC; }
+.dv-seek input::-moz-range-track { height: 6px; border-radius: 3px; background: #323849; } .dv-seek input::-moz-range-progress { height: 6px; border-radius: 3px; background: #AFC1FF; } .dv-seek input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #F4F6FC; }
+.dv-seek .mk { position: absolute; left: calc(8px + var(--at) * (100% - 16px)); top: 29px; transform: translateX(-50%); font-size: 13px; line-height: 1.2; color: #FFC489; white-space: nowrap; pointer-events: none; } .dv-seek .mk::before { content: ''; position: absolute; left: 50%; top: -13px; width: 2px; height: 12px; margin-left: -1px; background: #FFC489; } .dv-seek .mk[hidden] { display: none; }
+#swArea .dv #sw3dTxt { min-width: 5.6em; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } #sw3dTxt b { color: #F4F6FC; }
+#swArea .dv .sw-3d :focus-visible { outline-color: #AFC1FF; }
+#swArea .dv .sw-3dnote:empty { display: none; } #swArea .dv .sw-3dnote { font-size: 1em; color: #E4E8F4; }
+/* 출처: i 단추에 마우스를 올리거나 키보드로 고르면 위로 뜬다 */
+#swArea .dv .sw-3d > .sw-3dsrc { display: flex; justify-content: flex-end; align-items: center; margin-top: 0; }
+.dv-info { position: relative; }
+#swArea .dv .dv-info button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: none; box-shadow: none; color: #A9B1C6; } #swArea .dv .dv-info:hover button { background: #1B1F2C; color: #F4F6FC; } .dv-info svg { width: 22px; height: 22px; }
+.dv-info .tip { position: absolute; right: 0; bottom: 100%; z-index: 5; width: max-content; max-width: min(340px, calc(100cqw - 40px)); margin: 0; padding: 14px 16px; border-radius: 8px; background: #F4F6FC; color: #0A0C14; box-shadow: 0 8px 28px rgba(0,0,0,.5); font-size: 14px; line-height: 1.5; visibility: hidden; }
+.dv-info:hover .tip, .dv-info:focus-within .tip { visibility: visible; }
+.dv-info dt { font-size: 13px; color: #555D73; } .dv-info dd { margin: 0; font-weight: 600; word-break: keep-all; } .dv-info dd + dt { margin-top: 8px; }
+/* ANA 협의: 메뉴와 떨어져 화면 위에 떠 있는 버튼으로 여는 레이어 */
+.dv-fab { display: flex; align-items: center; justify-content: center; gap: 9px; position: fixed; left: 20px; bottom: 20px; z-index: 41; width: 168px; height: 48px; border-radius: 24px; background: #AFC1FF; color: #0A0C14; font-size: 15px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.dv-fab:hover { background: #CBD7FF; } .dv-fab svg { width: 21px; height: 21px; }
+#swArea .dv-pop { position: fixed; left: 20px; bottom: 80px; z-index: 40; width: min(480px, calc(100vw - 32px)); height: min(720px, calc(var(--sw-vh) - 100px)); display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 12px; background: var(--surface); box-shadow: 0 16px 48px rgba(10,12,20,.28), 0 0 0 1px var(--line); }
+#swArea .dv-pop[hidden] { display: none; }
+#swArea .dv-pop .ph { display: flex; align-items: center; gap: 10px; } #swArea .dv-pop .ph h3 { margin: 0; font-size: 16px; } #swArea .dv-pop .ph button { margin-left: auto; width: 32px; height: 32px; border-radius: 6px; font-size: 14px; } #swArea .dv-pop .ph button:hover { background: var(--surface-2); }
+#swArea .dv-pop .sw-agents { margin: 0; gap: 4px 14px; } #swArea .dv-pop .sw-agent { padding: 0; gap: 6px; background: none; box-shadow: none; font-weight: 600; } #swArea .dv-pop .sw-agent small { font-weight: 500; }
+#swArea .dv-pop .sw-thread { flex: 1; min-height: 0; max-height: none; margin: 0 -20px -18px; padding: 0 20px 18px; gap: 0; align-content: start; border-top: 1px solid var(--line); }
+#swArea .dv-pop .sw-msg { padding: 12px 0; border: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line-2); font-size: 14px; } #swArea .dv-pop .sw-msg.reply { margin-left: 16px; }
+#swArea .dv-pop .sw-talkform { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; margin: 0; } #swArea .dv-pop .sw-talkform select, #swArea .dv-pop .sw-talkform input, #swArea .dv-pop .sw-talkform button { height: 40px; min-width: 0; border-radius: 8px; font-size: 14px; } #swArea .dv-pop .sw-talkform select { max-width: 150px; }
+#swArea .dv-pop .sw-talkform button.ok { background: #AFC1FF; color: #0A0C14; font-weight: 700; } #swArea .dv-pop .sw-talkform button.ok:hover { background: #CBD7FF; }
+#swArea .dv-pop .sw-talkform p { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-sub); }
+#swArea [data-subsec="dash"] .sw-scanbar { margin: 0; }
+@media (min-width: 1101px) {
+  #swArea .dv { height: max(640px, var(--sw-vh)); grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); grid-template-rows: minmax(0, 1fr) auto auto; }
+  #swArea .dv > .sw-3d { grid-row: 1 / -1; }
+  .dv-fab, #swArea .dv-pop { left: calc(var(--nav-w) + 20px); }
+  #swArea .dv .sw-3d > div.sw-3dsrc { height: 88px; margin-left: 208px; padding: 0; }
+}
+@media (max-width: 1100px) { #swArea .dv .sw-3dbox { flex: none; height: 340px; } #swArea .dv .sw-tlwrap { flex: none; height: 200px; } }
+@media (max-width: 760px) { .dv-tbl { overflow-x: auto; } .dv-top { grid-template-columns: auto minmax(0, 1fr); } .dv-cnt { grid-column: 1 / -1; } }
+/* ==== 대시보드 밖의 열 개 화면. 화면을 꽉 채우고, 구역은 카드 대신 머리줄 색으로 나눈다 ==== */
+#swArea .pg { --fs: clamp(14px, 0.4vw + 8.2px, 18px); --dR: #B8510B; --dS: #C02659; --dG: #2459BE; --dI: #0B7A5E; --px: clamp(20px, 1.7vw, 40px); --l1: #B8510B; --l3: #C8231B; --l0: #0B7A4B; font-size: var(--fs); line-height: 1.5; background: var(--surface); min-height: var(--sw-vh); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) #swArea .pg { --dR: #FF9A52; --dS: #FF7FA6; --dG: #86AEFF; --dI: #4FD1AC; --l1: #FFB273; --l3: #FF9B93; --l0: #5BE2A0; } }
+:root[data-mode="dark"] #swArea .pg { --dR: #FF9A52; --dS: #FF7FA6; --dG: #86AEFF; --dI: #4FD1AC; --l1: #FFB273; --l3: #FF9B93; --l0: #5BE2A0; }
+@media (min-width: 1101px) { #workView .wrap:has(.pg:not([hidden])) { max-width: none; padding: 0; } #swArea .pg.fit { height: var(--sw-vh); min-height: 620px; display: flex; flex-direction: column; } #swArea .pg.fit > * { flex: none; } #swArea .pg.fit > .pg-ev { flex: 1 1 0; } }
+#swArea .pg button { font-size: 1em; line-height: inherit; }
+#swArea .pg i { font-style: normal; } #swArea .pg small, #swArea .pg .sw-sub, #swArea .pg .note { font-size: .92em; color: var(--text-sub); font-weight: 400; margin: 0; }
+#swArea .pg h3, #swArea .pg h4 { margin: 0; font-size: 1.08em; font-weight: 700; letter-spacing: -.01em; }
+/* 머리: 제목, 고르는 단추, 기준은 왼쪽에 모으고 내려받기만 오른쪽 끝에 */
+#swArea .pg .sw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px clamp(16px, 1.4vw, 28px); min-height: clamp(60px, 7.4vh, 84px); margin: 0; padding: 10px var(--px); }
+#swArea .pg h2 { margin: 0; font-size: 1.45em; line-height: 1.3; }
+#swArea .pg .sw-head > .sw-dl, #swArea .pg .sw-planbar, #swArea .pg .ar-z, #swArea .pg .sw-legend { margin: 0 0 0 auto; }
+#swArea .pg .sw-dl > button, #swArea .pg .sw-planbar button, #swArea .pg .ex button, #swArea .pg .ex select, #swArea .pg .ar-z button { height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--dv-tint); box-shadow: none; color: var(--text); font: 600 1em/1 inherit; font-family: inherit; font-size: 1em; font-weight: 600; }
+#swArea .pg .sw-dl > button:hover, #swArea .pg .sw-planbar button:hover, #swArea .pg .ex button:hover, #swArea .pg .ar-z button:hover { background: var(--dv-lane); }
+#swArea .pg .sw-dl .sw-pop { width: max-content; } #swArea .pg .sw-pop button { font-size: 1em; }
+#swArea .pg .ex { display: flex; gap: 6px; margin-left: auto; } #swArea .pg .ex + .sw-dl { margin-left: 0; }
+#swArea .pg .sw-filter { display: flex; flex-wrap: wrap; gap: 4px; }
+#swArea .pg .sw-filter button { height: 34px; padding: 0 14px; border-radius: 8px; background: none; box-shadow: none; color: var(--text-sub); font-size: 1em; font-weight: 600; white-space: nowrap; }
+#swArea .pg .sw-filter button:hover { background: var(--dv-lane); color: var(--text); } #swArea .pg .sw-filter button.on { background: var(--text); color: var(--surface); }
+.pg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: clamp(38px, 4.6vh, 52px); padding: 4px var(--px); background: var(--dv-tint); color: var(--text-sub); } .pg-bar h3 { color: var(--text); } .pg-bar .r, .pg-bar .n { margin-left: auto; }
+/* 좌우 두 구역: 가운데 선 하나로만 나눈다 */
+.pg-two, .pg-three { display: grid; min-height: 0; } #swArea .pg.fit > .pg-two, #swArea .pg.fit > .pg-three { flex: 1 1 0; grid-template-rows: minmax(0, 1fr); }
+.pg-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pg-three { grid-template-columns: 1fr 1fr 1.5fr; }
+.pg-two > section, .pg-three > section { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; } .pg-two > section + section, .pg-three > section + section { border-left: 1px solid var(--line); }
+.pg-plot { position: relative; flex: 1 1 0; min-height: 200px; margin: 14px var(--px); overflow: hidden; font-size: .92em; } .pg-plot svg { position: absolute; inset: 0; display: block; }
+.pg-plot .ax { font-size: 1em; fill: var(--text-sub); font-variant-numeric: tabular-nums; } .pg-plot svg > text.ax { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; } .pg-plot .grid { stroke: var(--line); } .pg-plot .diag { stroke: var(--text-weak); stroke-dasharray: 4 4; }
+#swArea .pg .sw-legend2 { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 0 auto; font-size: .92em; color: var(--text-sub); } #swArea .pg .sw-legend2 i { display: inline-block; }
+/* 표 */
+#swArea .pg .sw-tbl { margin: 0; overflow: auto; } #swArea .pg .sw-tbl table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 1em; }
+#swArea .pg .sw-tbl caption { height: clamp(38px, 4.6vh, 52px); padding: 9px var(--px); background: var(--dv-tint); font-size: 1.08em; font-weight: 700; line-height: 1.5; text-align: left; }
+#swArea .pg .sw-tbl th { padding: 9px 14px; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--text-sub); font-size: .92em; font-weight: 600; white-space: nowrap; }
+#swArea .pg .sw-tbl td { padding: 9px 14px; border: 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; vertical-align: middle; }
+#swArea .pg .sw-tbl :is(th, td):first-child { padding-left: var(--px); } #swArea .pg .sw-tbl :is(th, td):last-child { padding-right: var(--px); }
+#swArea .pg .sw-tbl td.best { color: var(--l0); font-weight: 700; } #swArea .pg .sw-tbl tr.hum td { background: none; }
+#swArea .pg td button { padding: 0; font-weight: 600; text-align: left; } #swArea .pg td button:hover { text-decoration: underline; }
+.ac { white-space: nowrap; font-weight: 600; } .ac::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--success); } .ac.manual::before { background: var(--warm-fg); } .ac.none::before { background: var(--danger); }
+/* 등급 글자색 */
+#swArea .pg :is(b, select).l0 { color: var(--l0); } #swArea .pg :is(b, select).l1 { color: var(--l1); } #swArea .pg :is(b, select):is(.l2, .l3) { color: var(--l3); } #swArea .pg :is(b, select).l-1 { color: var(--text-sub); }
+/* 이벤트 차트 */
+#swArea .pg-ev { display: grid; grid-template-columns: clamp(300px, 22.5vw, 540px) minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--line); }
+#swArea .sw-evlist { padding: 0; overflow-y: auto; border-right: 1px solid var(--line); }
+#swArea .ev { display: flex; gap: 12px; width: 100%; padding: 11px 16px 11px var(--px); text-align: left; border-bottom: 1px solid var(--line-2); } #swArea .ev.child { padding-left: calc(var(--px) + 20px); }
+#swArea .ev > i { flex: none; width: 1em; color: var(--dc); font-weight: 700; } #swArea .ev > span { min-width: 0; } #swArea .ev b { display: block; font-weight: 600; } #swArea .ev small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #swArea .ev em { font-style: normal; } #swArea .ev em::before { content: ' · '; font-weight: 400; color: var(--text-sub); } #swArea .ev em.w { color: var(--l1); font-weight: 600; }
+#swArea .ev:hover { background: var(--dv-tint); } #swArea .ev.on { background: var(--dv-lane); } #swArea .ev.on b { font-weight: 700; } #swArea .ev.on small { color: var(--text); }
+.ev-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#swEvHead { padding: clamp(14px, 2.2vh, 26px) var(--px); display: grid; gap: 14px; }
+.ev-hd { display: flex; align-items: center; gap: clamp(18px, 1.6vw, 32px); } .ev-hd .gr { flex: none; min-width: 124px; padding: 12px 18px; border-radius: 8px; background: var(--dc); color: var(--surface); text-align: center; } .ev-hd .gr span { display: block; font-size: .92em; font-weight: 600; } .ev-hd .gr b { display: block; font-size: 2.7em; line-height: 1.15; letter-spacing: -.02em; } #swArea .ev-hd .gr.q { background: var(--dv-tint); color: var(--text); } .ev-hd .gr.q span { color: var(--dc); } .ev-hd .gr.q b { font-size: 1.35em; line-height: 2; }
+#swArea .ev-hd h3 { font-size: 1.4em; line-height: 1.35; } #swArea .pg dl { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2vw, 40px); margin: 6px 0 0; } #swArea .pg dt { color: var(--text-sub); font-size: .92em; font-weight: 400; } #swArea .pg dd { margin: 0; font-weight: 600; }
+#swArea .pg .sw-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; font-size: 1em; } #swArea .pg .sw-stages .ar { display: none; }
+#swArea .pg .sw-stg { padding: 9px 14px; border-radius: 8px; background: var(--dv-tint); box-shadow: none; color: var(--text-sub); font-weight: 600; text-align: center; opacity: 1; } #swArea .pg .sw-stg.done { background: var(--success-bg); color: var(--l0); } #swArea .pg .sw-stg.now { background: var(--warm-bg); color: var(--l1); }
+.ev-sum { margin: 0; color: var(--text-sub); }
+#swArea .pg .sw-chain { margin: 0; padding: 0; background: none; box-shadow: none; font-size: 1em; gap: 8px; } #swArea .pg .sw-chain button { padding: 5px 12px; border: 0; border-radius: 8px; background: var(--dv-tint); box-shadow: none; font-size: 1em; font-weight: 600; } #swArea .pg .sw-chain button.cur { background: var(--text); color: var(--surface); }
+.ev-cols { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); min-height: 0; } .ev-cols > section { min-height: 0; overflow-y: auto; } .ev-cols > section + section { border-left: 1px solid var(--line); } .ev-cols .pg-bar { position: sticky; top: 0; z-index: 1; }
+#swArea .pg .sw-chart { padding: 4px var(--px) 16px; } #swArea .pg .sw-sec { padding: 12px 0; border-top: 1px solid var(--line); } #swArea .pg .sw-sec:first-child { border-top: 0; } #swArea .pg .sw-sec > h4 { margin-bottom: 4px; font-size: 1em; color: var(--text-sub); } #swArea .pg .sw-sec > h4 .n { padding: 0; background: none; box-shadow: none; font-size: 1em; }
+#swArea .pg .sw-rec { font-size: 1em; } #swArea .pg .sw-rec .rm { font-size: .92em; color: var(--text-sub); } #swArea .pg .sw-rec + .sw-rec { border-top: 1px solid var(--line-2); }
+#swArea .pg .sw-rec .rm .sw-pill:not(.none, .manual, .hit, .miss, .falseAlarm) { padding: 0; margin: 0 4px 0 0; background: none; box-shadow: none; font-size: 1em; font-weight: 600; white-space: normal; }
+#swArea .pg .sw-pill, #swArea .pg .sw-nat, #swArea .pg .sw-sample { font-size: .86em; }
+#swArea .pg .sw-thread { max-height: none; overflow: visible; padding: 14px var(--px); gap: 14px; } #swArea .pg .sw-msg { padding: 0; border: 0; background: none; font-size: 1em; } #swArea .pg .sw-msg.reply { margin-left: 20px; } #swArea .pg .sw-msg .mh { font-size: .92em; color: var(--text-sub); } #swArea .pg .sw-msg .mh b { font-size: 1.08em; color: var(--dc); } #swArea .pg .sw-msg .k { font-size: 1em; }
+#swArea .pg .sw-empty { padding: 14px 0; font-size: 1em; color: var(--text-sub); }
+/* 예보 초안 */
+#swFcGrid { flex: 1; display: grid; grid-auto-rows: 1fr; } #swFcGrid .fc { display: grid; grid-template-columns: clamp(130px, 9vw, 190px) minmax(0, 1fr); gap: 18px; padding: clamp(12px, 1.8vh, 22px) var(--px); border-bottom: 1px solid var(--line); }
+#swFcGrid .dm b { display: block; margin-bottom: 8px; font-size: 1.08em; } #swFcGrid .dm i, #swFcText small i, .svc span i { color: var(--dc); font-weight: 700; margin-right: 4px; }
+#swFcGrid select { width: 100%; height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--dv-tint); font: inherit; font-size: 1.08em; font-weight: 700; } #swFcGrid option { color: var(--text); background: var(--surface); }
+#swFcGrid .tx { display: flex; flex-direction: column; gap: 8px; } #swFcGrid textarea { flex: 1; width: 100%; min-height: 4.8em; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; resize: none; background: var(--surface); color: var(--text); font: inherit; } #swFcGrid p { margin: 0; font-size: .92em; color: var(--text-sub); } #swFcGrid p span { font-weight: 700; margin-right: 6px; }
+#swFcText { padding: clamp(18px, 2.6vh, 36px) var(--px); } #swArea #swFcText h4 { font-size: 1.4em; } #swFcText .cn { margin: 4px 0 14px; color: var(--text-sub); }
+#swFcText .ln { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 18px; align-items: baseline; padding: clamp(12px, 1.8vh, 22px) 0; border-top: 1px solid var(--line); line-height: 1.65; } #swFcText .ln > b { font-size: 1.25em; white-space: nowrap; } #swFcText small { display: block; }
+#swArea [data-subsec="fcst"] .sw-scanbar { display: none; }
+/* 수요자 서비스 */
+#swSvc { display: flex; flex-direction: column; min-height: 0; } #swArea .pg.fit > #swSvc, #swArea .pg.fit > #swAssets { flex: 1 1 0; } #swSvc .sw-tbl { flex: 1 1 0; }
+.svc { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--line); } .svc > div { padding: clamp(18px, 3.4vh, 44px) var(--px); } .svc > div + div { border-left: 1px solid var(--line); }
+.svc span { display: block; font-weight: 600; } .svc b { display: block; margin: 4px 0 6px; font-size: clamp(36px, 3.4vw, 68px); line-height: 1.2; letter-spacing: -.03em; } .svc p { margin: 0 0 4px; font-size: 1.15em; font-weight: 600; }
+#swArea .pg .t-svc td:nth-child(3) { width: 45%; }
+/* 경보 비교 */
+.pg-sum { display: flex; align-items: center; gap: var(--px); padding: clamp(12px, 2vh, 26px) var(--px); border-top: 1px solid var(--line); } .pg-sum .big { padding-right: var(--px); border-right: 1px solid var(--line); } .pg-sum span { color: var(--text-sub); } .pg-sum .big span { display: block; } .pg-sum .big b { font-size: 2.9em; line-height: 1.2; color: var(--l1); margin-right: 8px; } #swArea .pg-sum h3 { font-size: 1.4em; } .pg-sum .tx { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--px); } .pg-sum .tx dl { grid-area: 1 / 2 / 3; align-self: center; }
+.pg-two.kc { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } #swArea .kc .sw-tbl { flex: none; overflow: visible; } #swArea .kc .sw-tbl :is(th, td) { padding-inline: 10px; }
+/* 모델 성적표 */
+#swArea #swScoreTbl .sw-sub { margin-left: 6px; }
+/* 연결 지도 */
+.map-doms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--line); } #swArea .map-doms button { padding: 12px 16px 12px var(--px); text-align: left; } #swArea .map-doms button + button { border-left: 1px solid var(--line); }
+#swArea .map-doms button:hover { background: var(--dv-tint); } #swArea .map-doms button[aria-pressed="true"] { background: var(--dv-lane); } .map-doms strong { font-size: 1.08em; } .map-doms strong i { color: var(--dc); } .map-doms em { float: right; font-style: normal; color: var(--text-sub); font-size: .92em; } .map-doms em.w { color: var(--l3); font-weight: 600; } .map-doms span { margin-right: 14px; } #swArea .map-doms button[aria-pressed="true"] :is(em, small):not(.w) { color: var(--text); }
+.pg-two.mp { grid-template-columns: minmax(0, 1fr) clamp(300px, 21vw, 460px); } #swArea .pg #swMap { overflow-y: auto; } #swArea .pg #swMap svg { position: static; min-width: 0; width: auto; }
+#swArea .pg #swMap text { font-size: 1em; } #swArea .pg #swMap .cd { font-weight: 700; } #swArea .pg #swMap .ed { stroke: color-mix(in srgb, var(--text) 26%, transparent); } #swArea .pg #swMap .ed.hi { stroke: var(--dG); }
+#swArea .pg .sw-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .92em; color: var(--text-sub); }
+#swArea .pg .sw-detail { padding: 14px var(--px); font-size: 1em; } .pg-two.mp > .side { overflow: hidden; } #swArea .pg .sw-gaps { flex: 1 1 0; min-height: 0; overflow-y: auto; } #swArea .pg .sw-detail { flex: none; max-height: 50%; overflow-y: auto; background: var(--dv-tint); } #swArea .pg .sw-detail:has(.hint) { display: none; } #swArea .pg .sw-detail .k { font-size: .92em; color: var(--text-sub); } #swArea .pg .sw-detail .nm { font-size: 1.25em; } #swArea .pg .sw-detail dl { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 6px 10px; font-size: 1em; } #swArea .pg .sw-detail .sw-pill:not(.none, .manual, .api, .d) { display: block; padding: 0; margin: 0; background: none; box-shadow: none; font-size: 1em; font-weight: 600; white-space: normal; }
+#swArea .pg .sw-gaps { padding: 6px var(--px) 16px; } #swArea .pg .sw-gaps h4 { padding: 12px 0 4px; font-size: 1em; color: var(--text-sub); } .sw-gaps h4 span { color: var(--text); margin-left: 4px; } #swArea .pg .sw-gaps ul { gap: 0; } #swArea .pg .sw-gaps li { padding: 0; border: 0; } #swArea .pg .sw-gaps li button { display: flex; gap: 10px; width: calc(100% + 20px); margin: 0 -10px; padding: 5px 10px; border-radius: 6px; font-size: var(--fs); text-align: left; color: var(--text); } #swArea .pg .sw-gaps li button:hover { background: var(--dv-tint); } #swArea .pg .sw-gaps li button.on { background: var(--dv-lane); font-weight: 600; } .sw-gaps li i { flex: none; width: 1em; color: var(--dc); font-weight: 700; }
+/* 자산 목록 */
+.pg-bar.as { gap: 6px 14px; } .pg-bar .gl { font-weight: 600; } .pg-bar .sw-filter + .gl { margin-left: 18px; } #swArea .pg #swAssets th { position: sticky; top: 0; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); z-index: 1; } #swArea .pg #swAssets td { padding-block: 7px; }
+#swAssets .nm { width: 27%; } #swAssets .nm b { font-weight: 600; } #swAssets .dms b + b { margin-left: 4px; } #swAssets .t-agents .nm { width: 16%; } #swAssets .t-datasets td:nth-child(4) { width: 14%; }
+/* 인사이트 */
+.ins { border-top: 1px solid var(--line); } .ins header { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; padding: clamp(18px, 2.6vh, 32px) var(--px); } #swArea .ins header h3 { font-size: 1.4em; line-height: 1.4; } .ins header p { margin: 6px 0 0; color: var(--text-sub); } .ins header dl { flex: none; }
+.ins .flow, .ins .src { list-style: none; margin: 0; padding: 10px var(--px) 24px; } .ins .flow button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 10px; margin-left: -10px; border-radius: 8px; text-align: left; } .ins .flow button:hover { background: var(--dv-tint); } .ins .flow i { flex: none; width: 52px; padding: 9px 0; border-radius: 8px; background: var(--dc); color: var(--surface); font-weight: 700; text-align: center; } .ins .flow b { display: block; font-weight: 600; } .ins .flow .gap { margin-left: 25px; padding: 3px 0 3px 41px; border-left: 2px solid var(--line); color: var(--text-sub); font-size: .92em; }
+.ins .src li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 20px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .ins .src b { font-weight: 600; } .ins .src small { grid-area: 2 / 1; } .ins .src .ac { grid-area: 1 / 2 / 3; } .ins .ia { display: none; }
+/* 기획서 */
+#swArea .pg .sw-plangrid { grid-template-columns: clamp(220px, 15vw, 320px) minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); } #swArea [data-subsec="plan"] .sw-head { position: sticky; top: 0; z-index: 5; background: var(--surface); height: clamp(60px, 7.4vh, 84px); }
+#swArea .pg .sw-toc { top: clamp(60px, 7.4vh, 84px); align-self: start; max-height: calc(var(--sw-vh) - clamp(60px, 7.4vh, 84px)); overflow-y: auto; padding: 14px 12px 14px calc(var(--px) - 12px); gap: 0; } #swArea .pg .sw-toc a { padding: 7px 12px; border-radius: 8px; font-size: 1em; font-weight: 500; line-height: 1.4; color: var(--text-sub); } #swArea .pg .sw-toc a:hover { background: var(--dv-tint); color: var(--text); } #swArea .pg .sw-toc a.on { background: var(--dv-lane); color: var(--text); font-weight: 700; }
+#swPlanBody { border-left: 1px solid var(--line); } #swArea .pg :is(.sw-psec, .sw-phist) { margin: 0; padding: 0 var(--px) 28px; border-radius: 0; box-shadow: none; background: none; scroll-margin-top: clamp(60px, 7.4vh, 84px); } #swArea .pg .sw-psec .ph { margin: 0 calc(var(--px) * -1) 16px; padding: 10px var(--px); background: var(--dv-tint); } #swArea .pg .sw-psec .ph h3 { font-size: 1.25em; } #swArea .pg .sw-psec .md { font-size: 1em; line-height: 1.7; } #swArea .pg .sw-psec .md :is(p, ul) { max-width: 72em; } #swArea .pg .sw-psec .md table { font-size: 1em; } #swArea .pg .sw-psec .md :is(th, td) { border-width: 0 0 1px; } #swArea .pg .sw-psec .md th { background: var(--dv-tint); } #swArea .pg .sw-psec .md :is(th, td) { word-break: keep-all; } #swArea .pg .sw-psec .md :is(th, td):first-child { min-width: 7em; } #swArea .pg .sw-psec .sw-cmts:not(:has(*)) { display: none; } #swArea .pg .sw-phist { padding-top: 18px; }
+/* 기술 아키텍처 */
+#swArea .pg.fit > #swArch { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; } #swArch > .pg-two { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 520px); grid-template-rows: minmax(0, 1fr); border-top: 1px solid var(--line); }
+#swArBox { flex: 1 1 0; overflow: hidden; display: flex; background: #fff; } #swArBox.z { overflow: auto; cursor: grab; } #swArBox.z:active { cursor: grabbing; } #swArBox img { display: block; flex: none; height: auto; max-width: none; margin: auto; user-select: none; }
+#swArea .ar-z { display: flex; align-items: center; gap: 6px; } #swArea .ar-z span { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; } #swArea .ar-z button[aria-label] { width: 38px; padding: 0; display: grid; place-items: center; } .ar-z svg { width: 18px; height: 18px; }
+#swArch .side ul { list-style: none; margin: 0; padding: 8px var(--px) 12px; } #swArch .side li { padding: 3px 0; } #swArch .side li.key { font-weight: 700; } #swArch .side .pg-bar { min-height: 36px; }
+
+/* ==== 앱 안 배치: 위쪽 메뉴 바 아래를 채우고, 왼쪽 메뉴는 그 아래에 붙는다 ==== */
+:root { --sw-top: calc(var(--header-h) + var(--safe-t)); --sw-vh: calc(100dvh - var(--header-h) - var(--safe-t)); }
+#swArea .sw-side { display: none; background: var(--surface); }
+#swArea .sw-side .sw-brand { font-size: 15px; line-height: 1.4; word-break: keep-all; padding-right: 4px; }
+@media (min-width: 1101px) {
+  #swArea .sw-side { display: flex; }
+  #topSub[data-sub="work"] { display: none !important; }
+  .nav-min #swArea .sw-side .sw-brand { display: none; }
+}
+#swArea .sw-side .subtabs button .n { margin-left: auto; }
+#swSrcBar { display: contents; }
+#swArea .dv-src .sw-scanbar { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 0; background: none; box-shadow: none; }
+#swArea .dv-src .sw-linkbtn { padding: 0; height: auto; background: none; box-shadow: none; font-size: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
+.dv-tbl th:last-child, .dv-tbl td:last-child { padding-right: calc(var(--px) + 64px) !important; }
+/* 분야 글자(R·S·G·I)는 크게, 카드 안 여백은 줄인다 */
+.dv-peak { height: auto; grid-template-columns: repeat(4, minmax(84px, clamp(96px, 6vw, 136px))); gap: 6px; }
+#swArea .dv-peak button { gap: 4px; padding: 10px 12px; min-height: 0; }
+.dv-peak span { display: flex; align-items: baseline; gap: 6px; font-size: .92em; }
+.dv-peak span i { font-size: 1.6em; line-height: 1; }
+.dv-peak b { height: auto; font-size: 1.12em; }
+.dv-tbl .dm i { font-size: 1.7em; }
+.dv-tbl th, .dv-tbl td { padding-top: clamp(6px, 1vh, 12px); padding-bottom: clamp(6px, 1vh, 12px); }
+#swArea .ev > i { width: 1.2em; font-size: 1.25em; line-height: 1.2; font-weight: 800; }
+#swArea .map-doms strong i, #swFcGrid .dm i, .svc span i, #swFcText small i { font-size: 1.3em; font-weight: 800; }
+.ev-hd .gr span { font-size: 1em; font-weight: 700; }
+@container (max-width: 900px) { .dv-top { grid-template-columns: auto minmax(0, 1fr); } #swArea .dv-cnt { display: none; } .dv-peak { grid-template-columns: repeat(4, minmax(72px, 88px)); } }
+/* 에이전트 협의 창: 기본을 크게, 오른쪽 위 모서리를 끌어 크기를 바꾼다(고른 크기는 기억) */
+#swArea .dv-pop { width: var(--pop-w, min(600px, calc(100vw - var(--nav-w) - 40px))); height: var(--pop-h, min(800px, calc(var(--sw-vh) - 110px))); min-width: 360px; min-height: 320px; max-width: calc(100vw - var(--nav-w) - 40px); max-height: calc(var(--sw-vh) - 100px); }
+#swArea .dv-pop .ph { cursor: move; user-select: none; touch-action: none; } #swArea .dv-pop .ph button { cursor: pointer; }
+#swArea .dv-pop { z-index: 45; box-shadow: 0 18px 50px rgba(10,12,20,.28), 0 0 0 1px var(--line); }
+#swArea .dv-pop .sw-rsz { position: absolute; right: 3px; bottom: 3px; top: auto; z-index: 2; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: nwse-resize; touch-action: none; display: grid; place-items: center; color: var(--text-sub); }
+#swArea .dv-pop .sw-rsz:hover { color: var(--text); box-shadow: 0 0 0 1px var(--text-sub); }
+#swArea .dv-pop .sw-rsz svg { width: 12px; height: 12px; }
+#swArea .dv-pop .sw-talkform { display: flex; flex-wrap: wrap; align-items: flex-end; } #swArea .dv-pop .sw-talkform > * { flex: none; } #swArea .dv-pop .sw-talkform textarea { flex: 1 1 220px; }
+#swArea .dv-pop .sw-talkform > * { height: auto; min-height: 40px; }
+#swArea .pg .sw-askbox { margin-right: 84px; }
+#swArea .dv-pop .sw-talkform textarea { min-width: 0; min-height: 40px; max-height: 160px; resize: none; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font: inherit; font-size: 14px; line-height: 1.5; color: var(--text); }
+#swArea .dv-pop .sw-talkform textarea:focus { outline: 2px solid var(--acc); outline-offset: -1px; }
+/* 에이전트 협의 버튼: 왼쪽 메뉴 아래쪽(다크 모드 위)의 메뉴 항목. 창은 메뉴 바로 옆에 떠서 열린다 */
+@media (min-width: 1101px) {
+  #swArea .sw-side .dv-fab { position: relative; left: auto; bottom: auto; z-index: auto; width: auto; height: 44px; margin: auto -8px 8px; padding: 0 12px; justify-content: flex-start; gap: 12px; border-radius: 10px; box-shadow: none; font-size: clamp(14px, 0.3vw + 8.3px, 16px); }
+  #swArea .sw-side .dv-fab svg { width: 20px; height: 20px; flex: none; }
+  #swArea .sw-side .dv-fab em { font-style: normal; white-space: nowrap; }
+  #swArea .sw-side .dv-fab[aria-expanded="true"] { background: var(--text); color: var(--surface); }
+  #swArea .sw-side .dv-fab + .nav-th { margin-top: 0; }
+  #swArea .dv-pop { left: calc(var(--nav-w) + 12px); bottom: 16px; }
+  .nav-min #swArea .sw-side .dv-fab { justify-content: center; padding: 0; margin-left: -8px; margin-right: -8px; } .nav-min #swArea .sw-side .dv-fab em { display: none; }
+}
+#swArea .dv-fab .n { min-width: 20px; height: 20px; margin-left: auto; padding: 0 6px; border-radius: 999px; background: var(--acc); color: #fff; font-size: 12px; font-style: normal; line-height: 20px; text-align: center; }
+/* 좁은 화면: 메뉴는 숨기고 버튼만 왼쪽 아래에 떠 있다 */
+@media (max-width: 1100px) { #swArea .sw-side { display: contents; } #swArea .sw-side > :not(.dv-fab) { display: none; } #swArea .dv-fab em { font-style: normal; } }
+/* 채팅 글 서식: 글머리표 · 번호 · 굵게 */
+.sw-fmt ul, .sw-fmt ol { margin: 4px 0; padding-left: 1.3em; } .sw-fmt li { margin: 2px 0; } .sw-fmt p { margin: 0; } .sw-fmt p + p { margin-top: 4px; }
+
 </style>
 <script>
 /* 계절·시간대 테마 — <style> 직후에서 돌려 첫 페인트 전에 속성을 심는다(색 깜빡임 방지).
@@ -1731,81 +2050,96 @@ html.kb-open .chat-dock .composer { margin-bottom: 2px; }
   <!-- Work: 이 ANA가 하는 일의 화면. 처음엔 비어 있다 — PRD에 적은 대로 에이전트가 만든다(도메인 ANA는 여기에 자기 화면을 둔다) -->
   <section class="view" id="workView" role="tabpanel"><div class="wrap">
     <div id="workArea"><div id="swArea">
-      <nav class="subtabs" data-sub="work"></nav>
+      <aside class="sw-side" aria-label="메뉴"><button type="button" class="nav-tg" id="navTg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><b class="sw-brand">우주환경센터<br>공통 온톨로지 플랫폼</b>
+        <nav class="subtabs" data-sub="work"></nav>
+        <button type="button" class="nav-th" id="themeTg" role="switch" aria-checked="false" aria-label="다크 모드" title="다크 모드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><em>다크 모드</em><i></i></button></aside>
       <div data-subsec="dash">
-        <div class="card sw-brief" id="swBrief"></div>
-        <div class="sw-srcbar" id="swSrcBar" aria-label="자료 상태"></div>
-        <div class="sw-dpanels" id="swDPanels"></div>
-        <div class="sw-dgrid">
-          <div class="card sw-tl"><div class="sw-ch"><h3>주요 이벤트 · 30일</h3><span class="sw-sub" id="swTlNote"></span></div><div id="swTimeline" class="sw-tlwrap"></div></div>
-          <div class="card sw-3d"><div class="sw-ch"><h3>3D 분석</h3></div>
-            <div class="sw-3dbox"><canvas id="sw3d" height="360"></canvas><div class="sw-hud" id="sw3dHud"></div></div>
-            <div class="sw-3dctl"><button type="button" class="sw-play" id="sw3dPlay" aria-label="재생">▶</button><span class="sw-zoom"><button type="button" data-sw3z="in" aria-label="확대">＋</button><button type="button" data-sw3z="out" aria-label="축소">－</button><button type="button" data-sw3z="reset" aria-label="처음 보기로">⟲</button></span><label>이벤트 <select id="sw3dEv"></select></label><input type="range" id="sw3dT" min="0" max="100" step="0.1" value="35" aria-label="경과 시간"><span id="sw3dTxt"></span></div>
-            <div class="sw-3dnote" id="sw3dNote"></div><div class="sw-3dsrc" id="sw3dSrc"></div></div>
+        <div class="dv">
+          <section class="dv-3d sw-3d"><div class="sw-ch"><h3 class="k">3D 분석</h3><select id="sw3dEv" aria-label="이벤트"></select></div>
+            <dl class="dv-facts" id="sw3dHud"></dl><div class="sw-3dnote" id="sw3dNote"></div>
+            <div class="sw-3dbox"><canvas id="sw3d"></canvas><div class="dv-warn" id="sw3dWarn"></div><span class="dv-hint">끌어서 회전 · 휠로 확대</span>
+              <span class="sw-zoom"><button type="button" data-sw3z="in" aria-label="확대" title="확대"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-sw3z="out" aria-label="축소" title="축소"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-sw3z="reset" aria-label="처음 보기로" title="처음 보기로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.5 4"/></svg></button></span></div>
+            <div class="sw-3dctl"><button type="button" class="sw-play" id="sw3dPlay" aria-label="재생"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></button><div class="dv-seek"><input type="range" id="sw3dT" min="0" max="100" step="0.1" value="35" aria-label="경과 시간"><span class="mk" id="sw3dMark" hidden>지구 도달</span></div><span id="sw3dTxt"></span></div>
+            <div class="sw-3dsrc"><div class="dv-info"><button type="button" aria-label="3D 자료 출처" aria-describedby="sw3dSrc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg></button><dl class="tip" id="sw3dSrc" role="tooltip"></dl></div></div></section>
+          <section class="dv-hero">
+            <div class="dv-top"><div class="dv-peak" id="swPeak" role="group" aria-label="분야 선택"></div><div class="dv-brief"><h3 class="k" id="swPeakK"></h3><div id="swBrief"></div></div><div class="dv-cnt"><div class="k">전체 이벤트</div><div id="swCnt"></div></div></div>
+            <div class="dv-bar"><h3>주요 이벤트</h3><span>최근 30일</span><span class="lg"><i></i>실제<i class="s"></i>예시</span></div>
+            <div id="swTimeline" class="sw-tlwrap"></div>
+          </section>
+          <section class="dv-doms" aria-label="분야별 현황"><div class="dv-tbl" id="swDPanels"></div></section>
+          <div class="dv-src" aria-label="자료 상태"><span id="swSrcBar"></span><span class="sw-scanbar"><button type="button" class="sw-linkbtn" id="swScanBtn">공개 경보 확인</button><span id="swScanTxt"></span></span></div>
         </div>
-        <div class="card sw-talk"><div class="sw-ch"><h3>분야 ANA 협의</h3><span class="sw-sub" id="swTalkNote"></span></div>
-          <div class="sw-agents" id="swAgents"></div><div class="sw-thread" id="swTalk"></div>
-          <form class="sw-talkform" id="swTalkForm"><select id="swTalkTo" aria-label="받는 ANA"></select><input id="swTalkText" placeholder="분야 ANA에게 묻기"><button class="ok" type="submit">보내기</button><button class="ib-btn" type="button" id="swBriefBtn">예보 전 협의 시작</button></form></div>
-        <div class="card sw-tbl sw-ops" id="swOps"></div>
-        <div class="card sw-askbox" data-askctx="dash"></div>
-        <div class="sw-scanbar"><span id="swScanTxt"></span><button class="ib-btn" id="swScanBtn">공개 경보 확인</button></div>
+        <button type="button" class="dv-fab" id="swTalkFab" aria-expanded="false" aria-controls="swTalkPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8.5L5 16v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M19.5 9.5h.5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1V21l-3.5-2.5H11a2 2 0 0 1-2-2v-.3"/></svg><em>에이전트 협의</em><span class="n" id="swTalkFabN" hidden></span></button>
+        <div class="dv-pop" id="swTalkPop" role="dialog" aria-label="에이전트 협의" hidden>
+          <button type="button" class="sw-rsz" id="swTalkRsz" aria-label="창 크기 조절" title="끌어서 크기 조절 · 두 번 누르면 처음 위치와 크기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 10v10H10M20 20L9 9"/></svg></button><div class="ph"><h3>에이전트 협의</h3><span class="sw-sub" id="swTalkNote"></span><button type="button" id="swTalkClose" aria-label="닫기">✕</button></div>
+          <div class="sw-agents" id="swAgents"></div>
+          <form class="sw-talkform" id="swTalkForm"><select id="swTalkTo" aria-label="받는 에이전트"></select><textarea id="swTalkText" rows="1" aria-label="질문" placeholder="에이전트에게 질문하기" title="Enter 보내기 · Shift+Enter 줄바꿈"></textarea><button class="ok" type="submit">보내기</button><button class="ib-btn" type="button" id="swBriefBtn">예보 전 협의 시작</button></form>
+          <div class="sw-thread" id="swTalk" tabindex="0" aria-label="협의 글"></div>
+        </div>
       </div>
-      <div data-subsec="plan" hidden>
+      <div data-subsec="plan" class="pg" hidden>
         <div class="sw-head"><div><h2 id="swPlanTitle">기획서</h2><p class="sw-sub" id="swPlanMeta"></p></div>
-          <div class="sw-planbar"><button class="ib-btn" id="swPlanHist">이력</button><button class="ib-btn" id="swPlanReviewAll">ANA 전체 검토</button><button class="ib-btn" id="swPlanDoc">⬇ Word</button></div></div>
-        <div class="sw-plangrid"><nav class="card sw-toc" id="swPlanToc" aria-label="목차"></nav><div id="swPlanBody"></div></div>
+          <div class="sw-planbar"><button class="ib-btn" id="swPlanHist">이력</button><button class="ib-btn" id="swPlanReviewAll">ANA 전체 검토</button><button class="ib-btn" id="swPlanDoc">Word 내려받기</button></div></div>
+        <div class="sw-plangrid"><nav class="sw-toc" id="swPlanToc" aria-label="목차"></nav><div id="swPlanBody"></div></div>
       </div>
-      <div data-subsec="insight" hidden>
+      <div data-subsec="insight" class="pg" hidden>
         <div class="sw-head"><div><h2>인사이트</h2></div></div>
-        <div class="sw-igrid">
-          <div class="card sw-askbox big" data-askctx="insight"></div>
-          <div class="card sw-ilist"><h3>인사이트 후보</h3><div id="swInsights"></div></div>
-        </div>
+        <div class="card sw-askbox big" data-askctx="insight"></div>
+        <div id="swInsights"></div>
       </div>
-      <div data-subsec="svc" hidden>
+      <div data-subsec="svc" class="pg fit" hidden>
         <div class="sw-head"><div><h2>수요자 서비스</h2></div><div class="sw-filter" id="swSvcPick"></div><span class="sw-dl" data-swdl="svc"></span></div>
         <div id="swSvc"></div>
       </div>
-      <div data-subsec="fcst" hidden>
-        <div class="sw-head"><div><h2>예보 초안</h2><p class="sw-sub" id="swFcSub"></p></div><div class="sw-filter" id="swFcAud"></div></div>
-        <div class="sw-fcgrid" id="swFcGrid"></div>
-        <div class="card sw-fcaud" id="swFcText"></div>
-        <div class="sw-scanbar"><span class="sw-sub" id="swFcSt"></span><span class="sw-dl" data-swdl="fcst"></span><button class="ib-btn" id="swFcAsk">ANA에게 다듬기</button><button class="ok" id="swFcSave">결재 올리기</button></div>
+      <div data-subsec="fcst" class="pg fit" hidden>
+        <div class="sw-head"><div><h2>예보 초안</h2></div><span class="sw-sub" id="swFcSub"></span><span class="sw-dl" data-swdl="fcst"></span></div>
+        <div class="pg-two fc">
+          <section><div class="pg-bar"><h3>분야별 판단</h3><span>등급과 문장을 고치면 오른쪽 예보문에 반영됩니다.</span></div><div id="swFcGrid"></div></section>
+          <section class="doc"><div class="pg-bar"><h3>예보문</h3><div class="sw-filter" id="swFcAud"></div></div><div id="swFcText"></div></section>
+        </div>
+        <div class="sw-scanbar"><span class="sw-sub" id="swFcSt"></span><button class="ib-btn" id="swFcAsk">ANA에게 다듬기</button><button class="ok" id="swFcSave">결재 올리기</button></div>
       </div>
-      <div data-subsec="kcmp" hidden>
-        <div class="sw-head"><div><h2>경보 비교</h2><p class="sw-sub" id="swKSub"></p></div><span class="sw-dl" data-swdl="kcmp"></span></div>
-        <div class="card sw-schart"><div id="swKChart" class="sw-tlwrap"></div></div>
-        <div class="sw-sgrid" style="margin-top:12px"><div class="card sw-tbl" id="swKTbl" style="margin:0"></div><div class="card sw-kinfo" id="swKInfo"></div></div>
-        <div class="card sw-tbl" id="swFcScore"></div>
-      </div>
-      <div data-subsec="score" hidden>
-        <div class="sw-head"><div><h2>모델 성적표</h2><p class="sw-sub" id="swScoreSub"></p></div><span class="sw-dl" data-swdl="score"></span>
-          <div class="sw-filter" id="swScoreCtl"></div></div>
-        <div class="card sw-tbl" id="swScoreTbl"></div>
-        <div class="sw-sgrid"><div class="card sw-schart"><h3>ROC 곡선</h3><div id="swRoc"></div></div>
-          <div class="card sw-schart"><h3>신뢰도 그림</h3><div id="swRel"></div></div></div>
-        <div class="card sw-schart"><h3>일별 모델 확률 <span class="sw-sub">· 빨간 칸 = 실제 발생</span></h3><div id="swDaily" class="sw-tlwrap"></div></div>
-        <div class="sw-scanbar"><select id="swExpModel"></select><button class="ib-btn" id="swExpBtn">CCMC 내보내기</button></div>
-      </div>
-      <div data-subsec="events" hidden>
-        <div class="sw-head"><span class="sw-dl" data-swdl="event" style="order:2"></span><div><h2>이벤트 차트</h2></div></div>
-        <div class="sw-evgrid"><div class="card sw-evlist" id="swEvList"></div><div><div class="card sw-chart" id="swChart"></div><div class="card sw-talk" style="margin-top:12px"><div class="sw-ch"><h3>분야 ANA 협의</h3></div><div class="sw-thread" id="swEvTalk"></div></div><div class="card sw-askbox" data-askctx="event" style="margin-top:12px"></div></div></div>
-      </div>
-      <div data-subsec="map" hidden>
-        <div class="sw-head"><div><h2>연결 지도</h2></div>
-          <div class="sw-filter" id="swFilter"></div></div>
-        <div class="sw-doms" id="swDoms"></div>
-        <div class="sw-grid">
-          <div class="card sw-mapcard"><div class="sw-legend"><span><i class="lg api"></i>API 연결</span><span><i class="lg manual"></i>화면 확인·수작업</span><span><i class="lg none"></i>미사용</span><span><i class="lg op"></i>운영 모델</span><span><i class="lg plan"></i>연구·계획 모델</span></div>
-            <div class="sw-mapwrap" id="swMap"></div></div>
-          <div class="sw-side"><div class="card sw-detail" id="swDetail"></div><div class="card sw-gaps"><h3>빈 곳</h3><ul id="swGaps"></ul></div></div>
+      <div data-subsec="kcmp" class="pg fit" hidden>
+        <div class="sw-head"><div><h2>경보 비교</h2></div><span class="sw-sub" id="swKSub"></span><span class="sw-dl" data-swdl="kcmp"></span></div>
+        <div class="pg-sum" id="swKInfo"></div>
+        <div class="pg-two kc">
+          <section><div class="pg-bar"><h3>일 최대 K 지수</h3><div class="sw-legend2" id="swKLeg"></div></div><div id="swKChart" class="pg-plot"></div></section>
+          <section><div class="sw-tbl" id="swKTbl"></div><div class="sw-tbl" id="swFcScore"></div></section>
         </div>
       </div>
-      <div data-subsec="assets" hidden>
-        <div class="sw-head"><div><h2>자산 목록</h2></div></div>
-        <div id="swAssets"></div>
+      <div data-subsec="score" class="pg fit" hidden>
+        <div class="sw-head"><div><h2>모델 성적표</h2></div><div class="sw-filter" id="swScoreCtl"></div><span class="sw-sub" id="swScoreSub"></span><div class="ex"><select id="swExpModel" aria-label="내보낼 모델"></select><button id="swExpBtn">CCMC 내보내기</button></div><span class="sw-dl" data-swdl="score"></span></div>
+        <div class="sw-tbl" id="swScoreTbl"></div>
+        <div class="pg-three">
+          <section><div class="pg-bar"><h3>ROC 곡선</h3><span>왼쪽 위에 가까울수록 좋음</span></div><div id="swRoc" class="pg-plot"></div></section>
+          <section><div class="pg-bar"><h3>신뢰도 그림</h3><span>점선에 가까울수록 좋음</span></div><div id="swRel" class="pg-plot"></div></section>
+          <section><div class="pg-bar"><h3>일별 모델 확률</h3><span>빨간 칸은 실제 발생한 날</span></div><div id="swDaily" class="pg-plot"></div></section>
+        </div>
       </div>
-      <div data-subsec="arch" hidden><div id="swArch"></div></div>
+      <div data-subsec="events" class="pg fit" hidden>
+        <div class="sw-head"><div><h2>이벤트 차트</h2></div><span class="sw-sub">최신순</span><span class="sw-dl" data-swdl="event"></span></div>
+        <div class="pg-ev">
+          <div class="sw-evlist" id="swEvList"></div>
+          <div class="ev-main"><div id="swEvHead"></div>
+            <div class="ev-cols"><section><div class="pg-bar"><h3>기록</h3></div><div class="sw-chart" id="swChart"></div></section>
+              <section><div class="pg-bar"><h3>에이전트 협의</h3></div><div class="sw-thread" id="swEvTalk"></div></section></div>
+            <div class="card sw-askbox" data-askctx="event"></div></div>
+        </div>
+      </div>
+      <div data-subsec="map" class="pg fit" hidden>
+        <div class="sw-head"><div><h2>연결 지도</h2></div><div class="sw-legend"><span><i class="lg api"></i>API 연결</span><span><i class="lg manual"></i>화면 확인·수작업</span><span><i class="lg none"></i>미사용</span><span><i class="lg op"></i>운영 모델</span><span><i class="lg plan"></i>연구·계획 모델</span></div><div class="sw-filter" id="swFilter" hidden></div></div>
+        <div class="map-doms" id="swDoms"></div>
+        <div class="pg-two mp">
+          <section><div class="sw-mapwrap pg-plot" id="swMap"></div></section>
+          <section class="side"><div class="pg-bar"><h3>빈 곳</h3><span id="swGapN"></span></div><div class="sw-gaps" id="swGaps"></div><div class="sw-detail" id="swDetail"></div></section>
+        </div>
+      </div>
+      <div data-subsec="assets" class="pg fit" hidden>
+        <div class="sw-head"><div><h2>자산 목록</h2></div><div class="sw-filter" id="swAsTab"></div></div>
+        <div class="pg-bar as" id="swAsBar"></div>
+        <div class="sw-tbl" id="swAssets"></div>
+      </div>
+      <div data-subsec="arch" class="pg fit" hidden><div id="swArch"></div></div>
     </div></div>
     <div class="card work-empty" id="workEmpty">
       <!-- PRD가 없을 때: Work는 PRD에서 나오므로 PRD로 보낸다(같은 시작 버튼을 두 곳에 두지 않는다) -->
@@ -5646,6 +5980,7 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', () =
 setMode((() => { try { return localStorage.getItem('ana-mode') === '1' ? 'ana' : 'normal'; } catch { return 'normal'; } })());
 </script>
 <script>
+
 /* ================= Work: 우주환경센터 공통 온톨로지 플랫폼 =================
    work-graph.json의 domains · phenomena · datasets · models · agents(work-ontology.js가 선언)를 그린다.
    연결 지도(데이터 → 모델 → 현상) · 자산 목록 · 기술 아키텍처 */
@@ -5680,49 +6015,38 @@ function swGaps() {
   for (const d of S.datasets || []) if (/전재/.test(d.note || '')) g.push({ dom: (d.domains || [])[0], sel: d.id, k: '대외 의존', t: d.name });
   return g.filter((x) => !SW.dom || !x.dom || x.dom === SW.dom || (swBy('datasets').get(x.sel)?.domains || []).includes(SW.dom));
 }
-function swRenderDoms() {
-  const S = SW.s;
-  $('swFilter').innerHTML = [['', '전체'], ...(S.domains || []).map((d) => [d.id, `${d.code} ${d.name}`])].map(([k, l]) => `<button data-swdom="${k}" class="${SW.dom === k ? 'on' : ''}">${swE(l)}</button>`).join('');
-  $('swDoms').innerHTML = (S.domains || []).map((d) => {
-    const ds = (S.datasets || []).filter((x) => (x.domains || []).includes(d.id)), ms = (S.models || []).filter((x) => x.domain === d.id);
-    const api = ds.filter((x) => x.access === 'api').length, man = ds.filter((x) => x.access === 'manual').length, none = ds.filter((x) => x.access === 'none').length;
-    const op = ms.filter((x) => x.stage === 'operational').length;
-    const warn = !op ? '운영 모델 없음' : op === 1 ? '단일 모델 의존' : '';
-    return `<button class="card sw-dom ${SW.dom && SW.dom !== d.id ? 'dim' : ''}" style="--dc:${swDC(d.id)}" data-swdom="${SW.dom === d.id ? '' : d.id}">
-      <div class="t"><b>${swE(d.code)}</b><span>${swE(d.name)}</span></div>
-      <div class="nums"><span><b>${ds.length}</b>데이터</span><span><b>${ms.length}</b>모델</span>
-        <span>API ${api} · 수작업 ${man} · 미사용 ${none}</span><span>운영 ${op} · 계획 ${ms.length - op}</span></div>
-      ${warn ? `<div class="warn">⚠ ${warn}</div>` : '<div class="ok">운영 모델 ' + op + '개</div>'}</button>`;
-  }).join('');
+function swRenderDoms() {   // 첫 칸은 전체. 칸을 누르면 지도와 빈 곳이 그 분야로 좁혀진다
+  const S = SW.s, cnt = (ds, ms) => { const c = (k) => ds.filter((x) => x.access === k).length, op = ms.filter((x) => x.stage === 'operational').length; return { c, op, h: `<span>데이터 <b>${ds.length}</b></span><span>모델 <b>${ms.length}</b></span>`, s: `API ${c('api')} · 수작업 ${c('manual')} · 미사용 ${c('none')}` }; };
+  const all = cnt(S.datasets || [], S.models || []);
+  $('swDoms').innerHTML = `<button type="button" data-swdom="" aria-pressed="${!SW.dom}"><strong>전체</strong><em>운영 모델 ${all.op}개</em><div>${all.h}</div><small>${all.s}</small></button>` + (S.domains || []).map((d) => {
+    const x = cnt((S.datasets || []).filter((x) => (x.domains || []).includes(d.id)), (S.models || []).filter((x) => x.domain === d.id));
+    return `<button type="button" style="--dc:${swDC(d.id)}" data-swdom="${SW.dom === d.id ? '' : d.id}" aria-pressed="${SW.dom === d.id}"><strong><i>${swE(d.code)}</i> ${swE(d.name)}</strong><em class="${x.op ? '' : 'w'}">${x.op > 1 ? `운영 모델 ${x.op}개` : x.op ? '운영 모델 1개, 단일 의존' : '운영 모델 없음'}</em><div>${x.h}</div><small>${x.s}</small></button>`; }).join('');
 }
-function swRenderMap() {
-  const S = SW.s, ph = (S.phenomena || []).filter(swInDom), ds = (S.datasets || []).filter(swInDom), ms = (S.models || []).filter(swInDom);
+function swRenderMap() {   // 실제 칸 크기로 그려 글자 크기를 지킨다
+  const S = SW.s, box = $('swMap'), W = box.clientWidth, HB = box.clientHeight - 2; if (!S || !W) return;
+  const ph = (S.phenomena || []).filter(swInDom), ds = (S.datasets || []).filter(swInDom), ms = (S.models || []).filter(swInDom);
   const order = (x) => (S.domains || []).findIndex((d) => d.id === (x.domain || (x.domains || [])[0]));
   [ph, ds, ms].forEach((a) => a.sort((a, b) => order(a) - order(b)));
-  const W = 960, cx = [20, 370, 700], cw = [280, 260, 240], rh = 34, top = 34;
-  const H = top + Math.max(ds.length, ms.length, ph.length) * rh + 10;
-  const pos = new Map();
-  const place = (arr, c) => { const off = top + (Math.max(ds.length, ms.length, ph.length) - arr.length) * rh / 2; arr.forEach((x, i) => pos.set(x.id, { x: cx[c], y: off + i * rh, w: cw[c] })); };
+  const fs = parseFloat(getComputedStyle(box).fontSize), n = Math.max(ds.length, ms.length, ph.length, 1), top = fs * 2.2, rh = Math.max(fs * 1.9, Math.min(fs * 3.2, (HB - top - 6) / n)), nh = rh - Math.max(5, rh * 0.18), H = Math.max(HB, top + n * rh + 6);
+  const cw = [W * 0.27, W * 0.25, W * 0.21], cx = [1, W * 0.39, W - cw[2] - 1], pos = new Map();
+  const place = (arr, c) => { const off = top + (n - arr.length) * rh / 2; arr.forEach((x, i) => pos.set(x.id, { x: cx[c], y: off + i * rh, w: cw[c] })); };
   place(ds, 0); place(ms, 1); place(ph, 2);
   const edges = [];
   for (const m of ms) { for (const i of m.inputs || []) if (pos.has(i)) edges.push([i, m.id, '']); for (const p of m.phenomena || []) if (pos.has(p)) edges.push([m.id, p, '']); }
   for (const d of ds) if (!swUse(d).ms.length) for (const p of d.phenomena || []) if (pos.has(p)) edges.push([d.id, p, 'obs']);
   const near = new Set([SW.sel]); if (SW.sel) edges.forEach(([a, b]) => { if (a === SW.sel) near.add(b); if (b === SW.sel) near.add(a); });
-  const path = ([a, b, k]) => { const A = pos.get(a), B = pos.get(b), x1 = A.x + A.w, y1 = A.y + 13, x2 = B.x, y2 = B.y + 13, mx = (x1 + x2) / 2;
-    const hi = SW.sel && (a === SW.sel || b === SW.sel);
-    return `<path class="ed ${k} ${hi ? 'hi' : ''}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`; };
-  const clip = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
-  const node = (x, kind) => { const P = pos.get(x.id), dc = swDC(x.domain || (x.domains || [])[0]);
-    let cls = '', mark = '';
-    if (kind === 'ds') mark = `<rect class="bar" x="${P.x + P.w - 12}" y="${P.y + 9}" width="8" height="8" rx="2" style="fill:var(--${x.access === 'api' ? 'success' : x.access === 'manual' ? 'warm-fg' : 'danger'})"/>`;
-    if (kind === 'm') cls = x.stage === 'operational' ? 'op' : 'plan';
-    return `<g class="nd ${cls} ${SW.sel === x.id ? 'sel' : ''} ${near.has(x.id) ? 'hi' : ''}" data-swsel="${swE(x.id)}"><title>${swE(x.name)}</title>
-      <rect class="box" x="${P.x}" y="${P.y}" width="${P.w}" height="26" rx="6"/><rect class="bar" x="${P.x}" y="${P.y}" width="4" height="26" rx="2" style="fill:${dc}"/>
-      <text x="${P.x + 12}" y="${P.y + 17}">${swE(clip(x.name, kind === 'ds' ? 24 : 21))}</text>${mark}</g>`; };
-  $('swMap').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="${pos.has(SW.sel) ? 'focus' : ''}" role="img" aria-label="데이터 → 모델 → 현상 연결 지도">
-    <text class="col" x="${cx[0]}" y="16">데이터셋 ${ds.length}</text><text class="col" x="${cx[1]}" y="16">모델 ${ms.length}</text><text class="col" x="${cx[2]}" y="16">현상 ${ph.length}</text>
+  const path = ([a, b, k]) => { const A = pos.get(a), B = pos.get(b), x1 = A.x + A.w, y1 = A.y + nh / 2, x2 = B.x, y2 = B.y + nh / 2, mx = (x1 + x2) / 2;
+    return `<path class="ed ${k} ${SW.sel && (a === SW.sel || b === SW.sel) ? 'hi' : ''}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`; };
+  const clip = (t, w) => { if (swMeasure(t, fs) <= w) return t; let s = t; while (s && swMeasure(s + '…', fs) > w) s = s.slice(0, -1); return s + '…'; };
+  const node = (x, kind) => { const P = pos.get(x.id), cls = kind === 'm' ? (x.stage === 'operational' ? 'op' : 'plan') : '';
+    const mark = kind === 'ds' ? `<circle class="bar" cx="${P.x + P.w - 14}" cy="${P.y + nh / 2}" r="5" style="fill:var(--${x.access === 'api' ? 'success' : x.access === 'manual' ? 'warm-fg' : 'danger'})"/>` : '';
+    return `<g class="nd ${cls} ${SW.sel === x.id ? 'sel' : ''} ${near.has(x.id) ? 'hi' : ''}" data-swsel="${swE(x.id)}"><title>${swE(x.name)}</title><rect class="box" x="${P.x}" y="${P.y}" width="${P.w}" height="${nh}" rx="6"/>
+      <text class="cd" x="${P.x + 12}" y="${P.y + nh / 2 + fs * 0.36}" style="fill:${swDC(x.domain || (x.domains || [])[0])}">${String(x.domain || (x.domains || [])[0]).slice(-1)}</text><text x="${P.x + 14 + fs}" y="${P.y + nh / 2 + fs * 0.36}">${swE(clip(x.name, P.w - 24 - fs - (kind === 'ds' ? 20 : 0)))}</text>${mark}</g>`; };
+  const col = (t, c) => `<text class="col" x="${cx[c]}" y="${fs * 1.1}">${t}</text>`;
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="${pos.has(SW.sel) ? 'focus' : ''}" role="img" aria-label="데이터, 모델, 현상 연결 지도">${col(`데이터셋 ${ds.length}`, 0)}${col(`모델 ${ms.length}`, 1)}${col(`현상 ${ph.length}`, 2)}
     ${edges.map(path).join('')}${ds.map((x) => node(x, 'ds')).join('')}${ms.map((x) => node(x, 'm')).join('')}${ph.map((x) => node(x, 'ph')).join('')}</svg>`;
 }
+new ResizeObserver(() => swRenderMap()).observe($('swMap'));
 function swPills(ids, map, cls) { return (ids || []).map((i) => { const x = map.get(i); return x ? `<span class="sw-pill ${cls || ''}" ${cls === 'd' ? `style="--dc:${swDC(i)}"` : ''}>${swE(x.code || x.name)}</span>` : ''; }).join(''); }
 function swRenderDetail() {
   const el = $('swDetail'), id = SW.sel, S = SW.s;
@@ -5741,7 +6065,7 @@ function swRenderDetail() {
       <dt>대분류</dt><dd>${swPills([x.domain], D, 'd')}</dd><dt>단계</dt><dd>${swE(STAGE[x.stage] || x.stage)} · ${swE(ORIGIN[x.origin] || x.origin)}</dd>
       <dt>입력</dt><dd>${swPills(x.inputs, DS)}</dd><dt>예측 현상</dt><dd>${swPills(x.phenomena, P)}</dd><dt>산출물</dt><dd>${swE(x.output)}</dd>
       <dt>불확실성</dt><dd>${x.uncertainty ? '신뢰구간 제공' : '<span class="sw-pill none">미제공</span>'}</dd>
-      <dt>읽는 ANA</dt><dd>${ag.length ? ag.map((a) => `<span class="sw-pill">${swE(a.name)}</span>`).join('') : '—'}</dd>${x.note ? `<dt>메모</dt><dd>${swE(x.note)}</dd>` : ''}</dl>`;
+      <dt>읽는 에이전트</dt><dd>${ag.length ? ag.map((a) => `<span class="sw-pill">${swE(a.name)}</span>`).join('') : '—'}</dd>${x.note ? `<dt>메모</dt><dd>${swE(x.note)}</dd>` : ''}</dl>`;
   } else if ((x = P.get(id))) {
     const dsx = (S.datasets || []).filter((d) => (d.phenomena || []).includes(id)), msx = (S.models || []).filter((m) => (m.phenomena || []).includes(id));
     h = `<div class="k">현상</div><div class="nm">${swE(x.name)}</div><dl><dt>대분류</dt><dd>${swPills([x.domain], D, 'd')}</dd>
@@ -5753,53 +6077,82 @@ function swRenderDetail() {
   }
   el.innerHTML = h;
 }
-function swRenderGaps() {
-  const g = swGaps();
-  $('swGaps').innerHTML = g.length ? g.map((x) => `<li style="--dc:${swDC(x.dom)}" data-swsel="${swE(x.sel)}"><b>${swE(x.k)}</b>${swE(x.t)}</li>`).join('') : '<li>빈 곳이 없어요.</li>';
+function swRenderGaps() {   // 같은 종류끼리 묶고 건수를 붙인다. 누르면 지도에서 강조된다
+  const G = new Map(), add = (k, sel, dom, t) => { if (!G.has(k)) G.set(k, []); G.get(k).push({ sel, dom, t }); }, byName = new Map((SW.s.datasets || []).map((d) => [d.name, d]));
+  for (const x of swGaps()) {
+    if (/운영 모델 없음$/.test(x.k)) add('운영 모델 부족', x.sel, x.dom, '운영 모델 없음');
+    else if (/단일 모델 의존$/.test(x.k)) add('운영 모델 부족', x.sel, x.dom, `${x.t} 하나에 의존`);
+    else if (/^모델 미연결 데이터/.test(x.k)) x.t.split(', ').forEach((n) => { const d = byName.get(n); add('모델에 연결되지 않은 데이터', d ? d.id : x.sel, d ? (d.domains || [])[0] : x.dom, n); });
+    else add(x.k, x.sel, x.dom, x.t);
+  }
+  $('swGapN').textContent = `${[...G.values()].reduce((s, l) => s + l.length, 0)}건`;
+  const top = $('swGaps').scrollTop;
+  $('swGaps').innerHTML = [...G].map(([k, l]) => `<h4>${swE(k)} <span>${l.length}</span></h4><ul>${l.map((x) => `<li><button type="button" data-swsel="${swE(x.sel)}" class="${SW.sel === x.sel ? 'on' : ''}" style="--dc:${swDC(x.dom)}"><i>${swE(String(x.dom || '').slice(-1))}</i><span>${swE(x.t)}</span></button></li>`).join('')}</ul>`).join('') || '<p class="sw-empty">빈 곳이 없습니다.</p>'; $('swGaps').scrollTop = top; const on = $('swGaps').querySelector('.on'); if (on) requestAnimationFrame(() => on.scrollIntoView({ block: 'nearest' }));
 }
+const SWA = { tab: 'datasets', dom: '', acc: '' };
 function swRenderAssets() {
-  const S = SW.s, D = swBy('domains'), P = swBy('phenomena'), DS = swBy('datasets'), M = swBy('models');
-  const tbl = (cap, head, rows) => `<div class="card sw-tbl"><table><caption>${cap}</caption><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
-  $('swAssets').innerHTML =
-    tbl(`데이터셋 ${(S.datasets || []).length}`, ['이름', '대분류', '접근', '출처', '관측 현상', '쓰는 모델'], (S.datasets || []).map((d) => { const u = swUse(d);
-      return `<tr><td><b>${swE(d.name)}</b>${d.note ? `<div class="note">${swE(d.note)}</div>` : ''}</td><td>${swPills(d.domains, D, 'd')}</td><td><span class="sw-pill ${d.access}">${ACCESS[d.access]}</span></td>
-        <td>${swE(ORIGIN[d.origin] || '')}<div class="note">${swE(d.provider)}</div></td><td>${swPills(d.phenomena, P)}</td><td>${swPills(u.ms.map((m) => m.id), M) || '—'}</td></tr>`; })) +
-    tbl(`모델 ${(S.models || []).length}`, ['이름', '대분류', '단계', '입력', '산출물', '불확실성'], (S.models || []).map((m) =>
-      `<tr><td><b>${swE(m.name)}</b>${m.note ? `<div class="note">${swE(m.note)}</div>` : ''}</td><td>${swPills([m.domain], D, 'd')}</td><td>${swE(STAGE[m.stage])} · ${swE(ORIGIN[m.origin])}</td>
-        <td>${swPills(m.inputs, DS)}</td><td>${swE(m.output)}</td><td>${m.uncertainty ? '제공' : '<span class="sw-pill none">미제공</span>'}</td></tr>`)) +
-    tbl(`업무 · 분야 전문 ANA ${(S.agents || []).length}`, ['이름', '하는 일', '맡은 대분류', '읽는 모델', '상태'], (S.agents || []).map((a) =>
-      `<tr><td><b>${swE(a.name)}</b><div class="note">${a.kind === 'domain' ? '분야 전문' : '업무'}</div></td><td>${swE(a.role)}</td><td>${swPills(a.domains, D, 'd')}</td><td>${swPills(a.models, M) || '—'}</td><td>${a.status === 'active' ? '운영' : '계획'}</td></tr>`));
+  const S = SW.s, P = swBy('phenomena'), DS = swBy('datasets'), M = swBy('models'), T = [['datasets', '데이터셋'], ['models', '모델'], ['agents', '에이전트']];
+  const names = (ids, map) => (ids || []).map((i) => map.get(i)?.name).filter(Boolean).map(swE).join(', ') || '<span class="sw-sub">없음</span>';
+  const dm = (ids) => `<span class="dms">${(ids || []).filter(Boolean).map((i) => `<b style="color:${swDC(i)}">${swE(i.slice(-1))}</b>`).join(' ')}</span>`, inD = (x) => !SWA.dom || x.domain === SWA.dom || (x.domains || []).includes(SWA.dom);
+  const nm = (x) => `<td class="nm"><b>${swE(x.name)}</b>${x.note ? `<div class="note" title="${swE(x.note)}">${swE(x.note)}</div>` : ''}</td>`;
+  const list = (S[SWA.tab] || []).filter((x) => inD(x) && (SWA.tab !== 'datasets' || !SWA.acc || x.access === SWA.acc));
+  $('swAsTab').innerHTML = T.map(([k, l]) => `<button data-swas="tab:${k}" class="${SWA.tab === k ? 'on' : ''}">${l} ${(S[k] || []).length}</button>`).join('');
+  const grp = (l, key, opts) => `<span class="gl">${l}</span><div class="sw-filter">${opts.map(([k, t]) => `<button data-swas="${key}:${k}" class="${SWA[key] === k ? 'on' : ''}">${swE(t)}</button>`).join('')}</div>`;
+  $('swAsBar').innerHTML = grp('분야', 'dom', [['', '전체'], ...(S.domains || []).map((d) => [d.id, `${d.code} ${d.name}`])]) + (SWA.tab === 'datasets' ? grp('접근', 'acc', [['', '전체'], ...Object.entries(ACCESS)]) : '') + `<span class="n">${list.length}건</span>`;
+  const [head, row] = {
+    datasets: [['이름', '분야', '접근', '출처', '관측 현상', '쓰는 모델'], (d) => `${nm(d)}<td>${dm(d.domains)}</td><td><span class="ac ${d.access}">${ACCESS[d.access]}</span></td><td>${swE(ORIGIN[d.origin] || '')}<div class="note">${swE(d.provider)}</div></td><td>${names(d.phenomena, P)}</td><td>${names(swUse(d).ms.map((m) => m.id), M)}</td>`],
+    models: [['이름', '분야', '단계', '입력', '산출물', '신뢰구간'], (m) => `${nm(m)}<td>${dm([m.domain])}</td><td>${swE(STAGE[m.stage])}<div class="note">${swE(ORIGIN[m.origin])}</div></td><td>${names(m.inputs, DS)}</td><td>${swE(m.output)}</td><td>${m.uncertainty ? '제공' : '<span class="ac none">미제공</span>'}</td>`],
+    agents: [['이름', '분야', '구분', '하는 일', '읽는 모델', '상태'], (a) => `<td class="nm"><b>${swE(a.name)}</b></td><td>${dm(a.domains)}</td><td>${a.kind === 'domain' ? '분야 전문' : '업무'}</td><td>${swE(a.role)}</td><td>${names(a.models, M)}</td><td>${a.status === 'active' ? '운영' : '계획'}</td>`],
+  }[SWA.tab];
+  $('swAssets').innerHTML = `<table class="t-${SWA.tab}"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map((x) => `<tr>${row(x)}</tr>`).join('') || '<tr><td colspan="6" class="sw-sub">조건에 맞는 항목이 없습니다.</td></tr>'}</tbody></table>`;
 }
+document.addEventListener('click', (e) => { const b = e.target.closest('#swArea [data-swas]'); if (!b) return; const [k, v] = b.dataset.swas.split(':'); SWA[k] = v; if (k === 'tab') SWA.acc = ''; swRenderAssets(); });
 const SW_ARCH = [
-  ['화면 계층', '아래 계층을 꺼내 쓰는 쪽', ['현황 · 이벤트 · 예보 · 수요자 서비스 · 대화|v1', '직무별 역할 · 직계별 열람 범위']],
-  ['에이전트 계층', '같은 온톨로지를 읽고 협의한다', ['오케스트레이터|key', '업무 ANA: 예보 · 데이터 · 검증 · 인사이트', '분야 ANA: 태양 · 태양권 · 방사선 · 전리권 · 지자기|v1', '협의 게시판|v1', '승인 게이트(HITL)|v1']],
-  ['공통 온톨로지 · 지식그래프', '공통 차트 — 플랫폼의 중심', ['R·S·G·I 온톨로지 (OWL · SHACL)|key', '이벤트 차트 그래프|key', '근거 추적 (PROV-O)', '시맨틱 질의 (SPARQL · /api/graph/trace)']],
-  ['모델 계층', '기존 모델을 대체하지 않고 툴로', ['모델 레지스트리 (버전 · 성능 · 구동환경)', '표준 툴 인터페이스 (MCP)', 'ASSA · Enlil · KIDA 툴화', '불확실성 (앙상블 · 신뢰구간)', 'LLM 추상화 (교체 가능)']],
-  ['데이터 계층', '240여 종 · 60년치 자산화', ['수집 · 자동 QC', '공통 스키마 · 메타데이터 (DCAT)', '공개 자료 수집기 (NOAA · SDO · EPIC)|v1', '시계열 · 영상 저장소', '내부 데이터 API']],
-  ['검증 · R2O', '연구와 운영을 분리해 시험', ['예보 검증 루프 (자동 채점)|v1', '성적표 (모델 · 예보관 · SWPC)|v1', 'R2O 테스트베드', '감시위성 실측 검증']],
-  ['인프라', '폐쇄망 전제', ['온프레미스 LLM · GPU', '내부망 / 외부망 단방향 반입', '감사 로그 · 형상관리']],
+  ['화면 계층', '아래 계층을 꺼내 쓰는 쪽', ['현황 · 이벤트 · 예보 · 수요자 서비스 · 대화|v1', '에이전트 활동 로그 열람|v1', '직무별 역할 · 직계별 열람 범위', '예보 · 경보 · 인사이트 초안(사람 승인)|v1']],
+  ['에이전트 계층 (A2A)', '오케스트레이터가 각 에이전트를 개별 호출', ['오케스트레이터: 요청 분해 · 결과 종합 · 승인 게이트(HITL) · 매일 08:30|key', '업무 에이전트: 예보 · 데이터 · 검증 · 인사이트', '분야 에이전트: 태양 · 태양권 · 방사선 · 전리권 · 지자기|v1', '호출 · 응답 로그 수집(별도 게시판 없음)']],
+  ['데이터 계층 · 공통 온톨로지', '원천 데이터 위의 의미 계층 — 중심', ['공통 온톨로지 (OWL 2 · SHACL)|key', '이벤트 차트 그래프|key', '근거 추적 (PROV-O)', '지식 질의 API (/api/graph/trace)', '수집 · 자동 QC · 공통 스키마 (DCAT)', '공개 자료 수집기 (NOAA · SDO · EPIC)|v1', '관측 데이터 저장소 (240여 종 · 60년치)']],
+  ['모델 · 도구 (MCP 2.0)', '기존 모델을 대체하지 않고 툴로', ['LLM 모델: 에이전트 공용 추론 엔진 · 교체 가능', 'R ASSA · S 개발 대상 · G Enlil · I KIDA·KIPM', '모델 레지스트리 (버전 · 성능 · 구동환경 · 신뢰구간)']],
+  ['검증 · 센터 평가셋', '분야별 모델 값을 센터가 정한 정답과 대조', ['센터 평가셋: 분야별 정답(이벤트 · 등급 · 실측)|key', '평가셋 대조 채점 (적중 · 오경보 · 놓침 · 리드타임)|v1', '성적표 · 채택 기준 (모델 · 예보관 · SWPC)|v1']],
+  ['인프라', '폐쇄망 전제', ['온프레미스 GPU', '내부망 / 외부망 단방향 반입', '감사 로그(에이전트 호출 포함) · 형상관리']],
 ];
-function swRenderArch() {
-  $('swArch').innerHTML = `<div class="sw-head"><div><h2>기술 아키텍처 (v0.3)</h2></div></div>
-    <div class="card sw-arch" style="margin-bottom:12px"><img class="sw-arch-img" src="/uploads/${encodeURIComponent('우주환경플랫폼_전체시스템구조_v0.3.png')}" alt="전체 시스템 구조 그림"></div>
-    <div class="card sw-arch">${SW_ARCH.map(([n, sm, bs]) => `<div class="lay"><div class="ln">${swE(n)}</div><div class="bx">${bs.map((b) => { const [t, c] = b.split('|'); return `<span class="${c || ''}">${swE(t)}</span>`; }).join('')}</div></div>`).join('')}
-    </div>`;
+let swArZ = 1;
+function swArchZoom(z, cx, cy) {   // 맞춤이 1배. 보던 곳을 가운데에 두고 키운다
+  const b = $('swArBox'), im = b.querySelector('img'), o = im.offsetWidth || 1; cx = cx ?? b.clientWidth / 2; cy = cy ?? b.clientHeight / 2;
+  const fx = (b.scrollLeft + cx - im.offsetLeft) / o, fy = (b.scrollTop + cy - im.offsetTop) / (im.offsetHeight || 1);
+  swArZ = Math.max(1, Math.min(4, z)); const base = Math.min(b.clientWidth, b.clientHeight * 2920 / 2336); im.style.width = `${Math.floor(base * swArZ)}px`;
+  b.scrollLeft = im.offsetLeft + fx * im.offsetWidth - cx; b.scrollTop = im.offsetTop + fy * im.offsetHeight - cy;
+  b.classList.toggle('z', swArZ > 1); $('swArPc').textContent = `${Math.round(swArZ * 100)}%`;
 }
+function swRenderArch() {
+  if ($('swArBox')) return;
+  const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  $('swArch').innerHTML = `<div class="sw-head"><div><h2>기술 아키텍처</h2></div><span class="sw-sub">v0.5</span><div class="ar-z"><button type="button" data-swaz="-" aria-label="축소" title="축소">${ic('M5 12h14')}</button><span id="swArPc">100%</span><button type="button" data-swaz="+" aria-label="확대" title="확대">${ic('M12 5v14M5 12h14')}</button><button type="button" data-swaz="0">화면에 맞춤</button></div></div>
+    <div class="pg-two ar"><section><div id="swArBox"><img src="/uploads/${encodeURIComponent('우주환경플랫폼_전체시스템구조_v0.5.png')}" alt="전체 시스템 구조 그림" draggable="false"></div></section>
+    <section class="side">${SW_ARCH.map(([n, , bs]) => `<div class="pg-bar"><h3>${swE(n)}</h3></div><ul>${bs.map((b) => { const [t, c] = b.split('|'); return `<li class="${c || ''}">${swE(t)}</li>`; }).join('')}</ul>`).join('')}</section></div>`;
+  const b = $('swArBox'); let g = null;
+  b.addEventListener('pointerdown', (e) => { if (swArZ > 1) { g = [e.clientX + b.scrollLeft, e.clientY + b.scrollTop]; b.setPointerCapture(e.pointerId); } });
+  b.addEventListener('pointermove', (e) => { if (g) { b.scrollLeft = g[0] - e.clientX; b.scrollTop = g[1] - e.clientY; } });
+  ['pointerup', 'pointercancel'].forEach((k) => b.addEventListener(k, () => { g = null; }));
+  b.addEventListener('dblclick', (e) => { const r = b.getBoundingClientRect(); swArchZoom(swArZ > 1 ? 1 : 2, e.clientX - r.left, e.clientY - r.top); });
+  new ResizeObserver(() => { if (b.clientWidth) swArchZoom(swArZ); }).observe(b);
+}
+document.addEventListener('click', (e) => { const z = e.target.closest('#swArea [data-swaz]'); if (z) swArchZoom({ '+': swArZ + 0.5, '-': swArZ - 0.5, 0: 1 }[z.dataset.swaz]); });
 
 // 저장된 요약에서 해설 문장은 빼고 사실만
 const swTerse = (t) => String(t || '').replace(/NOAA SWPC 경보\.\s*/g, '').split(/(?<=\.)\s+/).filter((x) => !/(수 있어요|조건이에요|대상\.?$|확인할)/.test(x)).join(' ').trim();
 // ---- 이벤트 차트: 이벤트 하나에 모인 기록(관측 · 모델 결과 · 예보 · 검증 · 인사이트) ----
 const OUTCOME = { hit: '적중', miss: '놓침', falseAlarm: '오경보', pending: '대기' };
 const swT = (t) => (t ? String(t).replace('T', ' ').replace(/Z$/, '') + ' UTC' : '');
-function swRenderEvents() {
-  const S = SW.s, evs = (S.events || []).slice().sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
-  if (!evs.length) { $('swEvList').innerHTML = '<div class="sw-empty" style="padding:10px">이벤트가 아직 없어요.</div>'; $('swChart').innerHTML = ''; return; }
-  if (!evs.some((e) => e.id === SW.ev)) SW.ev = evs[evs.length - 1].id;
-  const P = swBy('phenomena');
+function swRenderEvents() {   // 이어진 이벤트는 원인부터 묶고, 묶음은 최신순으로 놓는다
+  const S = SW.s, asc = (S.events || []).slice().sort((a, b) => String(a.startAt).localeCompare(String(b.startAt))), E = swBy('events');
+  if (!asc.length) { $('swEvList').innerHTML = '<div class="sw-empty">이벤트가 없습니다.</div>'; $('swChart').innerHTML = $('swEvHead').innerHTML = ''; return; }
+  if (!asc.some((e) => e.id === SW.ev)) SW.ev = asc[asc.length - 1].id;
+  const root = (e) => { const seen = new Set(); let c = e; while (E.get(c.cause) && !seen.has(c.id)) { seen.add(c.id); c = E.get(c.cause); } return c.id; }, G = new Map();
+  asc.forEach((e) => { const r = root(e); if (!G.has(r)) G.set(r, []); G.get(r).push(e); });
+  const last = (l) => String(l[l.length - 1].startAt), evs = [...G.values()].sort((a, b) => last(b).localeCompare(last(a))).flat(), P = swBy('phenomena');
   const vEv = new Set((S.verifications || []).map((v) => v.event).filter(Boolean)), fol = new Set((S.observations || []).filter((o) => String(o.id).startsWith('ob-follow-')).map((o) => o.event));
-  const mark = (e) => (e.sample ? '' : vEv.has(e.id) || fol.has(e.id) ? ' · ✓ 검증됨' : e.status !== 'ongoing' && ['ph-storm', 'ph-radio'].includes(e.phenomenon) ? ' · <b style="color:var(--warm-fg)">검증 대기</b>' : '');
-  $('swEvList').innerHTML = evs.map((e) => `<button class="sw-ev ${e.cause ? 'child' : ''} ${e.id === SW.ev ? 'on' : ''}" style="--dc:${swDC((e.domains || [])[0])}" data-swev="${swE(e.id)}">
-    <div class="et">${swE(e.title)}</div><div class="em">${swE(swT(e.startAt))} · ${swE(P.get(e.phenomenon)?.name || '')}${mark(e)}</div></button>`).join('');
+  const mark = (e) => (e.sample ? '' : vEv.has(e.id) || fol.has(e.id) ? '<em>검증됨</em>' : e.status !== 'ongoing' && ['ph-storm', 'ph-radio'].includes(e.phenomenon) ? '<em class="w">검증 대기</em>' : '');
+  $('swEvList').innerHTML = evs.map((e) => { const d = (e.domains || [])[0]; return `<button type="button" title="${swE(e.title)}" class="ev ${e.cause && E.get(e.cause) ? 'child' : ''} ${e.id === SW.ev ? 'on' : ''}" aria-pressed="${e.id === SW.ev}" style="--dc:${swDC(d)}" data-swev="${swE(e.id)}"><i>${swE(String(d || '').slice(-1))}</i><span><b>${swE(e.title)}</b><small>${swShort(e.startAt)} UTC${mark(e)} · ${swE(P.get(e.phenomenon)?.name || '')}</small></span></button>`; }).join('');
   swRenderChart();
 }
 function swRenderChart() {
@@ -5816,17 +6169,18 @@ function swRenderChart() {
     <div class="rm">${swE(swT(o.at))} · 데이터 <span class="sw-pill">${swE(DS.get(o.dataset)?.name || o.dataset)}</span> ${by(o)}</div></div>`);
   const runs = on('modelRuns').map((r) => `<div class="sw-rec"><div class="rt">${swE(r.title)}${swNatTag('run', r)}</div><div class="rv">${swE(r.result)}</div>
     <div class="rm">${swE(swT(r.at))} · 모델 <span class="sw-pill">${swE(M.get(r.model)?.name || r.model)}</span> ${r.ci ? `신뢰구간 ${swE(r.ci)}` : '<span class="sw-pill none">신뢰구간 없음</span>'} ${by(r)}</div></div>`);
-  const fcs = on('forecasts').map((f) => `<div class="sw-rec"><div class="rt">${f.kind === 'alert' ? '🚨 ' : ''}${swE(f.title)}${swNatTag('fc', f)}</div><div class="rv">${swE(f.level)}</div>
+  const fcs = on('forecasts').map((f) => `<div class="sw-rec"><div class="rt">${swE(f.title)}${swNatTag('fc', f)}</div><div class="rv">${swE(f.level)}</div>
     <div class="rm">${swE(swT(f.at))} · ${f.status === 'approved' ? '승인' : '<span class="sw-pill manual">초안</span>'} · 근거 ${(f.basis || []).map((b) => `<span class="sw-pill">${swE(R.get(b)?.title.replace('[예시] ', '') || b)}</span>`).join('') || '—'} ${by(f)}</div></div>`);
   const vfs = on('verifications').map((v) => `<div class="sw-rec"><div class="rt">${swE(v.title)}${swNatTag('vf', v)}</div><div class="rv"><span class="sw-pill ${v.outcome}">${OUTCOME[v.outcome] || v.outcome}</span>${v.leadHours != null ? ` <span class="sw-sub">${v.leadHours}시간 전</span>` : ''}</div>
     <div class="rm">${v.at ? swE(swT(v.at)) + ' · ' : ''}${v.forecast ? `예보 <span class="sw-pill">${swE(F.get(v.forecast)?.title.replace('[예시] ', '') || v.forecast)}</span>` : '시작 전 예보 없음'}${v.note ? ' · ' + swE(v.note) : ''} ${by(v)}</div></div>`);
-  const ins = (S.insights || []).filter((i) => (i.events || []).includes(e.id)).map((i) => `<div class="sw-rec"><div class="rt">💡 ${swE(i.title)}${swNatTag('ins', i)}</div><div class="rv">${i.status === 'accepted' ? '채택' : i.status === 'rejected' ? '기각' : '<span class="sw-pill manual">후보</span>'}</div>
+  const ins = (S.insights || []).filter((i) => (i.events || []).includes(e.id)).map((i) => `<div class="sw-rec"><div class="rt">${swE(i.title)}${swNatTag('ins', i)}</div><div class="rv">${i.status === 'accepted' ? '채택' : i.status === 'rejected' ? '기각' : '<span class="sw-pill manual">후보</span>'}</div>
     <div class="rm">${swE(i.evidence)}<br>근거 데이터 ${swPills(i.datasets, DS)} · 이벤트 ${(i.events || []).map((x) => `<span class="sw-pill">${swE((EV.get(x)?.title || x).replace('[예시] ', ''))}</span>`).join('')} ${by(i)}</div></div>`);
-  $('swChart').innerHTML = `<div class="ch-h">${swPills(e.domains, D, 'd')}<h3>${swE(e.title)}</h3>${e.scale ? `<span class="sw-pill">${swE(e.scale)}</span>` : ''}${e.sample ? '<span class="sw-sample">예시 데이터</span>' : ''}</div>
-    <div class="ch-sum">${swE(swT(e.startAt))} · ${swE(P.get(e.phenomenon)?.name || '')} · ${e.status === 'verified' ? '검증 완료' : e.status === 'ended' ? '종료' : '진행 중'}${e.summary ? `<br>${swE(swTerse(e.summary))}` : ''}</div>
-    ${swStages(e)}
-    ${chain.length > 1 ? `<div class="sw-chain"><b>이어진 이벤트</b>${chain.map((x, i) => `${i ? '<span class="ar">→</span>' : ''}<button class="${x.id === e.id ? 'cur' : ''}" style="--dc:${swDC((x.domains || [])[0])}" data-swev="${swE(x.id)}">${swE(x.title.replace('[예시] ', ''))}</button>`).join('')}</div>` : ''}
-    ${sec('관측 기록', obs)}${sec('모델 결과', runs)}${sec('예보 · 경보', fcs)}${sec('검증', vfs)}${sec('인사이트', ins)}`;
+  const dc = swDC((e.domains || [])[0]), dn = D.get((e.domains || [])[0]), fct = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  $('swEvHead').innerHTML = `<div class="ev-hd" style="--dc:${dc}"><div class="gr ${e.scale ? '' : 'q'}"><span>${swE(dn?.code || '')} ${swE(dn?.name || '')}</span><b>${swE(e.scale || '등급 없음')}</b></div>
+    <div class="tx"><h3>${swE(e.title)}${e.sample ? ' <span class="sw-sample">예시 데이터</span>' : ''}</h3><dl>${fct('발생', `${swShort(e.startAt)} UTC`)}${fct('현상', swE(P.get(e.phenomenon)?.name || '-'))}${fct('상태', e.status === 'verified' ? '검증 완료' : e.status === 'ended' ? '종료' : '진행 중')}${fct('출처', swE(e.source || '-'))}</dl></div></div>
+    ${swStages(e)}${swTerse(e.summary) ? `<p class="ev-sum">${swE(swTerse(e.summary))}</p>` : ''}
+    ${chain.length > 1 ? `<div class="sw-chain"><b>이어진 이벤트</b>${chain.map((x, i) => `${i ? '<span class="ar">→</span>' : ''}<button class="${x.id === e.id ? 'cur' : ''}" style="--dc:${swDC((x.domains || [])[0])}" data-swev="${swE(x.id)}">${swE(x.title.replace('[예시] ', ''))}</button>`).join('')}</div>` : ''}`;
+  $('swChart').innerHTML = `${sec('관측 기록', obs)}${sec('모델 결과', runs)}${sec('예보 · 경보', fcs)}${sec('검증', vfs)}${sec('인사이트', ins)}` || '<div class="sw-empty">기록이 없습니다.</div>';
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('#swArea [data-swev]'); if (b) { SW.ev = b.dataset.swev; swRenderEvents(); swRenderAsk(); swRenderTalk(); } });
 // ---- 대시보드: 한줄보고 · 분야별 패널 · 주요 이벤트 타임라인 · 3D 분석 ----
@@ -5841,45 +6195,65 @@ function swBriefText() {
     const evs = swEvByDom(d.id), live = evs.filter((e) => !e.sample), on = live.find((e) => e.status === 'ongoing'), recent = live.find((e) => swDays(e.startAt) <= 7);
     if (on) parts.push(`${d.code} ${on.title} 진행 중`);
     else if (recent) parts.push(`${d.code} ${recent.title}(${swShort(recent.startAt).split(' ')[0]})`);
-    else parts.push(swKnown(d.id) ? `${d.code} 최근 7일 특이사항 없음` : `${d.code} 모름(자료 연결 전)`);
+    else parts.push(swKnown(d.id) ? `${d.code} 최근 7일 특이사항 없음` : `${d.code} 자료 없음(연결 전)`);
   }
   return parts.join(' · ');
 }
-function swRenderBrief() {
-  const S = SW.s, pend = [...proposals.values()].filter((p) => p.status === 'pending').length;
-  const live = (S.events || []).filter((e) => !e.sample), last = live.map((e) => e.startAt).sort().pop();
-  $('swBrief').innerHTML = `<span class="lb">한줄보고</span><div><div class="tx">${swE(swBriefText())}</div>
-    <div class="meta">${new Date().toISOString().slice(0, 10)} · 실제 ${live.length}건${(() => { const v = new Set([...(S.verifications || []).map((x) => x.event), ...(S.observations || []).filter((o) => String(o.id).startsWith('ob-follow-')).map((o) => o.event)]); const n = live.filter((e) => e.status !== 'ongoing' && ['ph-storm', 'ph-radio'].includes(e.phenomenon) && !v.has(e.id)).length; return n ? ` · 검증 대기 ${n}건` : ''; })()} · 예시 ${(S.events || []).length - live.length}건${pend ? ` · 승인 대기 ${pend}건` : ''}</div></div>`;
+var swBriefSel = null;   // 상단에서 고른 분야. 고르기 전에는 가장 높은 등급의 분야
+function swRenderBrief() {   // 가장 강한 자리: 분야별 최근 7일 실제 이벤트 가운데 가장 높은 등급. 네 칸은 자리를 지키고 고른 칸만 색을 채운다
+  const S = SW.s, pend = [...proposals.values()].filter((p) => p.status === 'pending').length, live = (S.events || []).filter((e) => !e.sample);
+  const v = new Set([...(S.verifications || []).map((x) => x.event), ...(S.observations || []).filter((o) => String(o.id).startsWith('ob-follow-')).map((o) => o.event)]);
+  const n = live.filter((x) => x.status !== 'ongoing' && ['ph-storm', 'ph-radio'].includes(x.phenomenon) && !v.has(x.id)).length;
+  const f = (k, v) => `<div><dt>${k}</dt><dd title="${v}">${v}</dd></div>`;
+  const cmp = (a, b) => swRank((b || {}).scale) - swRank((a || {}).scale) || String((b || {}).startAt || '').localeCompare(String((a || {}).startAt || ''));
+  const rows = (S.domains || []).map((d) => { const e = live.filter((x) => (x.domains || []).includes(d.id) && swDays(x.startAt) <= 7).sort(cmp)[0], known = swKnown(d.id); return { d, e, known, g: e && swRank(e.scale) ? e.scale : '', no: known ? '등급 없음' : '자료 없음' }; });
+  const cur = rows.find((r) => r.d.id === swBriefSel) || [...rows].sort((a, b) => cmp(a.e, b.e))[0]; if (!cur) return;
+  $('swPeak').innerHTML = rows.map((r) => `<button type="button" data-swpk="${swE(r.d.id)}" aria-pressed="${r === cur}" style="--dc:${swDC(r.d.id)}"><span><i>${swE(r.d.code)}</i> ${swE(r.d.name)}</span><b class="${r.g ? 'lv' : ''}">${swE(r.g || r.no)}</b></button>`).join('');
+  $('swPeakK').textContent = `${cur.d.name} · 최근 7일 최고 등급${cur.g ? ` · 5단계 중 ${swRank(cur.g)}단계` : ''}`;
+  const e = cur.e;
+  $('swBrief').innerHTML = (e ? `<button type="button" class="t" data-swgo="${swE(e.id)}" title="${swE(e.title)}">${swE(e.title)}</button>` : `<div class="t">${cur.known ? '최근 7일 이벤트 없음' : '연결된 관측 자료 없음'}</div>`)
+    + `<dl>${f('발생', e ? `${swShort(e.startAt)} UTC` : '-')}${f('상태', e ? (e.status === 'ongoing' ? '진행 중' : '종료') : '-')}${f('영향', swE(cur.d.impact))}</dl>`;
+  $('swCnt').innerHTML = `<div class="t">${(S.events || []).length}건</div><dl>` + f('실제', `${live.length}건`) + (n ? f('검증 대기', `${n}건`) : '') + f('예시', `${(S.events || []).length - live.length}건`) + (pend ? f('승인 대기', `${pend}건`) : '') + '</dl>';
 }
+$('swPeak').onclick = (ev) => { const b = ev.target.closest('[data-swpk]'); if (!b) return; swBriefSel = b.dataset.swpk; swRenderBrief(); $('swPeak').querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); };
 function swRenderPanels() {
   const S = SW.s;
-  $('swDPanels').innerHTML = (S.domains || []).map((d) => {
+  $('swDPanels').innerHTML = `<table><thead><tr><th class="ti">분야별 현황</th><th>최고 등급</th><th>최근 이벤트</th><th class="num">7일 이벤트</th><th class="num">30일 이벤트</th><th class="num">운영 모델</th></tr></thead><tbody>` + (S.domains || []).map((d) => {
     const evs = swEvByDom(d.id), live = evs.filter((e) => !e.sample), w7 = live.filter((e) => swDays(e.startAt) <= 7), w30 = live.filter((e) => swDays(e.startAt) <= 30);
-    const top = w7.reduce((m, e) => (swRank(e.scale) > swRank(m) ? e.scale : m), ''), on = live.find((e) => e.status === 'ongoing'), known = swKnown(d.id);
-    const last = live[0] || evs[0];
-    // 30일 일별 이벤트 수(막대)
-    const bins = Array(30).fill(0); w30.forEach((e) => { const i = 29 - Math.floor(swDays(e.startAt)); if (i >= 0 && i < 30) bins[i]++; });
-    const mx = Math.max(1, ...bins), bw = 100 / 30;
-    const spark = `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">${bins.map((n, i) => n ? `<rect x="${i * bw + 0.3}" y="${28 - (n / mx) * 26}" width="${bw - 0.6}" height="${(n / mx) * 26}" rx="0.8" fill="${swDC(d.id)}"/>` : `<rect x="${i * bw + 0.3}" y="27" width="${bw - 0.6}" height="1" fill="var(--line)"/>`).join('')}</svg>`;
+    const top = w7.reduce((m, e) => (swRank(e.scale) > swRank(m) ? e.scale : m), ''), rk = swRank(top), on = live.some((e) => e.status === 'ongoing'), known = swKnown(d.id), last = live[0] || evs[0];
     const ops = (S.models || []).filter((m) => m.domain === d.id && m.stage === 'operational').length;
-    return `<div class="card sw-dp" style="--dc:${swDC(d.id)}"><div class="hd"><b><i>${swE(d.code)}</i>${swE(d.name)}</b><span class="lvl ${!known ? 'unk' : on || top ? 'on' : ''}">${!known ? '모름 · 자료 연결 전' : on ? '진행 중' : top ? `7일 최고 ${swE(top)}` : w7.length ? '7일 내 이벤트' : '평온'}</span></div>
-      <div class="big">${known ? `${w7.length}<small>건 / 7일</small> <small>· 30일 ${w30.length}건</small>` : '—'}</div>
-      <div class="last" ${last ? `data-swgo="${swE(last.id)}"` : ''}>${last ? `${swE(last.title)}<br><span class="sw-sub">${swShort(last.startAt)} UTC${last.sample ? ' · 예시' : ''}</span>` : '이벤트 없음'}</div>
-      ${spark}<div class="ft"><span>운영 모델 ${ops}</span>${!ops ? '<span class="w">⚠ 모델 없음</span>' : ops === 1 ? '<span class="w">⚠ 단일 의존</span>' : ''}</div></div>`;
-  }).join('');
+    // 눈금 5칸은 NOAA R · S · G 등급(1~5). 전리권은 이 등급이 없어 비워 둔다
+    const meter = `<div class="m ${known && ['R', 'S', 'G'].includes(d.code) ? '' : 'no'}" role="img" aria-label="5단계 중 ${rk}">${[1, 2, 3, 4, 5].map((i) => `<b class="${i <= rk ? 'f' : ''}"></b>`).join('')}</div>`;
+    return `<tr style="--dc:${swDC(d.id)}"><th scope="row"><div class="dm"><i>${swE(d.code)}</i><div>${swE(d.name)}<small>${swE(d.impact)}</small></div></div></th>
+      <td class="g ${top ? '' : 'q'}"><b>${top ? swE(top) : known ? '등급 없음' : '자료 없음'}</b>${meter}</td>
+      <td class="e">${last ? `<button type="button" data-swgo="${swE(last.id)}">${swE(last.title)}</button><small>${swShort(last.startAt)} UTC${last.sample ? ' · 예시' : on ? ' · 진행 중' : ''}</small>` : '이벤트 없음'}</td>
+      ${[w7, w30].map((w) => (known ? `<td class="num">${w.length}건</td>` : '<td class="num n" aria-label="자료 없음">-</td>')).join('')}
+      <td class="num ${ops ? '' : 'w'}">${ops ? ops + '개' : '없음'}${ops === 1 ? '<small>단일 의존</small>' : ''}</td></tr>`;
+  }).join('') + '</tbody></table>';
 }
-function swRenderTimeline() {
-  const S = SW.s, doms = S.domains || [], W = 760, L = 70, Rr = 16, top = 22, lh = 46, H = top + doms.length * lh + 26;
+const swMeasure = (() => { const c = document.createElement('canvas').getContext('2d'); return (t, fs) => { c.font = `600 ${fs}px Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif`; return c.measureText(t).width; }; })();
+function swRenderTimeline() {   // 실제 크기로 그린다(늘리지 않아 글자가 찌그러지지 않는다)
+  const box = $('swTimeline'), W = box.clientWidth, H = box.clientHeight; if (!SW.s || !W || !H) return;
+  const S = SW.s, doms = S.domains || [], cs = getComputedStyle(box), fs = parseFloat(cs.fontSize), px = parseFloat(cs.getPropertyValue('--px')) || parseFloat(getComputedStyle(box.previousElementSibling).paddingLeft), L = px + fs * 4.5, Rr = px, ax = fs * 2, lh = (H - ax) / Math.max(1, doms.length);
   const t1 = SW_NOW(), t0 = t1 - 30 * 864e5, X = (t) => L + ((new Date(t).getTime() - t0) / (t1 - t0)) * (W - L - Rr);
-  const evs = (S.events || []).filter((e) => new Date(e.startAt).getTime() >= t0);
-  const Y = (e) => top + doms.findIndex((d) => d.id === (e.domains || [])[0]) * lh + lh / 2;
-  const ticks = []; for (let i = 0; i <= 30; i += 5) { const t = t0 + i * 864e5, d = new Date(t); ticks.push(`<line class="grid" x1="${X(t)}" y1="${top}" x2="${X(t)}" y2="${H - 24}"/><text class="ax" x="${X(t)}" y="${H - 8}" text-anchor="middle">${d.getUTCMonth() + 1}/${d.getUTCDate()}</text>`); }
-  const lanes = doms.map((d, i) => `<line class="grid" x1="${L}" y1="${top + i * lh + lh}" x2="${W - Rr}" y2="${top + i * lh + lh}"/><text class="lane" x="8" y="${top + i * lh + lh / 2 + 4}"><tspan fill="${swDC(d.id)}">${swE(d.code)}</tspan> ${swE(d.name)}</text>`).join('');
+  const evs = (S.events || []).filter((e) => new Date(e.startAt).getTime() >= t0).sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
+  const li = (e) => doms.findIndex((d) => d.id === (e.domains || [])[0]), Y = (e) => li(e) * lh + lh / 2, R = (e) => Math.min(lh / 2 - 3, fs * (0.38 + swRank(e.scale) * 0.17));
+  const lanes = doms.map((d, i) => `<rect x="0" y="${i * lh}" width="${W}" height="${lh}" fill="var(--dv-lane)"/><line class="grid" x1="0" y1="${i * lh}" x2="${W}" y2="${i * lh}"/><text class="lane" x="${px}" y="${i * lh + lh / 2 + fs * 0.4}" fill="${swDC(d.id)}" style="fill:${swDC(d.id)}">${swE(d.code)}</text>`).join('');
+  const ticks = []; for (let i = 0; i <= 30; i += 5) { const t = t0 + i * 864e5, d = new Date(t); ticks.push(`<line class="grid" x1="${X(t)}" y1="0" x2="${X(t)}" y2="${H - ax}"/><text class="ax" x="${X(t)}" y="${H - fs * 0.6}" text-anchor="middle">${d.getUTCMonth() + 1}/${d.getUTCDate()}</text>`); }
   const byId = new Map(evs.map((e) => [e.id, e]));
   const links = evs.filter((e) => byId.has(e.cause)).map((e) => { const a = byId.get(e.cause); return `<path class="lk" d="M${X(a.startAt)},${Y(a)} C${X(a.startAt) + 20},${Y(a)} ${X(e.startAt) - 20},${Y(e)} ${X(e.startAt)},${Y(e)}"/>`; }).join('');
-  const marks = evs.map((e) => { const r = 5 + swRank(e.scale) * 2.2; return `<circle class="mk ${e.sample ? 'sample' : ''}" cx="${X(e.startAt)}" cy="${Y(e)}" r="${r}" fill="${swDC((e.domains || [])[0])}" data-swgo="${swE(e.id)}" data-tip="${swE(e.title)}|${swShort(e.startAt)} UTC${e.sample ? ' · 예시' : ' · ' + (e.source || '')}"/>${e.scale ? `<text class="lab" x="${X(e.startAt)}" y="${Y(e) - r - 4}" text-anchor="middle">${swE(e.scale)}</text>` : ''}`; }).join('');
-  $('swTimeline').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 30일 분야별 이벤트">${ticks.join('')}${lanes}${links}${marks}</svg><div class="sw-tip" id="swTip" hidden></div>`;
-  $('swTlNote').textContent = '';
+  // 이름은 최신 이벤트부터 자리를 잡는다. 오른쪽, 왼쪽, 점 아래 순서로 찾고 모두 모자라면 등급만 적는다
+  const edge = {}, low = {}, labs = new Map();
+  for (let i = evs.length - 1; i >= 0; i--) { const e = evs[i], k = li(e), r = R(e), x = X(e.startAt), pv = evs.slice(0, i).reverse().find((o) => li(o) === k), lim = edge[k] ?? W, w = swMeasure(e.title, fs), g = fs * 0.5;
+    const lo = pv ? X(pv.startAt) + R(pv) + g * 2 + (pv.scale ? swMeasure(pv.scale, fs) + g : 0) : px + fs * 2;
+    const bx = Math.max(L, Math.min(W - g - w, x - w / 2));
+    if (w <= lim - x - r - g * (lim === W ? 1.5 : 2)) { labs.set(e, [e.title, x + r + g, 'start']); edge[k] = x - r; }
+    else if (w <= x - r - g - lo) { labs.set(e, [e.title, x - r - g, 'end']); edge[k] = x - r - g - w; }
+    else if (lh >= fs * 3.4 && bx + w + g <= (low[k] ?? W)) { labs.set(e, [e.title, bx, 'start', r + fs * 0.9]); low[k] = bx; edge[k] = x - r; }
+    else { if (e.scale && swMeasure(e.scale, fs) <= lim - x - r - g * 2) labs.set(e, [e.scale, x + r + g, 'start']); edge[k] = x - r; } }
+  const marks = evs.map((e) => { const lb = labs.get(e);
+    return `<circle class="mk ${e.sample ? 'sample' : ''}" cx="${X(e.startAt)}" cy="${Y(e)}" r="${R(e)}" fill="${swDC((e.domains || [])[0])}" data-swgo="${swE(e.id)}" data-tip="${swE(e.title)}|${swShort(e.startAt)} UTC${e.sample ? ' · 예시' : ' · ' + swE(e.source || '')}"/>${lb ? `<text class="lab ${swRank(e.scale) && !e.sample ? 'lv' : ''}" x="${lb[1]}" y="${Y(e) + (lb[3] || 0) + fs * 0.36}" text-anchor="${lb[2]}">${swE(lb[0])}</text>` : ''}`; }).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 30일 분야별 이벤트">${lanes}${ticks.join('')}${links}${marks}</svg><div class="sw-tip" id="swTip" hidden></div>`;
 }
 // 3D: 태양(원점) — 지구(1AU)를 압축한 장면. 끌어서 회전, 시간 막대로 CME가 퍼져 나가는 모습
 const SW3 = { yaw: -0.55, pitch: 0.38, drag: null, zoom: 1, pan: [0, 0], pinch: null };
@@ -5889,6 +6263,58 @@ function sw3dSpeed(e) { const m = /(\d{3,4})\s*km\/s/.exec(`${e.title} ${e.summa
 const SW3IMG = { sun: new Image(), earth: new Image(), meta: {} };
 SW3IMG.sun.src = '/api/sw/img/sun'; SW3IMG.earth.src = '/api/sw/img/earth';
 SW3IMG.sun.onload = SW3IMG.earth.onload = () => sw3dDraw();
+// 사진에서 원판만 떼어 낸 텍스처. 태양(SDO 512 미리보기)은 원판 반지름이 폭의 약 0.385로 일정하고, 지구(EPIC)는 가운데 줄의 밝기로 찾는다
+const SW3TEX = {};
+function sw3dTex(k) {
+  const img = SW3IMG[k]; if (!img.complete || !img.naturalWidth) return null;
+  if (SW3TEX[k] && SW3TEX[k].src === img.src) return SW3TEX[k];
+  const W = img.naturalWidth, H = img.naturalHeight, N = 320; let rr = 0.385 * W, ox = W / 2, oy = H / 2;
+  if (k === 'earth') {
+    const t = document.createElement('canvas'); t.width = 400; t.height = 1; const x = t.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, Math.floor(H / 2), W, 1, 0, 0, 400, 1); const d = x.getImageData(0, 0, 400, 1).data, lum = (i) => d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2];
+    let a = 0, b = 399; while (a < 200 && lum(a) < 48) a++; while (b > 200 && lum(b) < 48) b--;
+    rr = ((b - a + 1) / 400) * W / 2; ox = ((a + b + 1) / 2 / 400) * W;
+  }
+  const cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, ox - rr, oy - rr, rr * 2, rr * 2, 0, 0, N, N);
+  return (SW3TEX[k] = { src: img.src, N, px: x.getImageData(0, 0, N, N).data, scale: rr / W, ox: ox / W, oy: oy / H, img, buf: document.createElement('canvas'), key: '' });
+}
+// 구 그리기: 화면의 점마다 구의 법선을 구해 사진을 찍은 방향(지구는 태양 쪽, 태양은 지구 쪽) 기준으로 사진을 읽는다.
+// 그래서 돌리면 무늬가 구를 따라 돌고, 지구는 태양 반대쪽이 밤으로 어두워진다. 태양은 가장자리가 어둡고 둘레에 실제 코로나 사진을 겹친다
+function sw3dBall(c, k, px, py, R, toward, upv) {
+  const T = sw3dTex(k);
+  if (!T) { const g = c.createRadialGradient(px - R * .3, py - R * .3, 1, px, py, R); g.addColorStop(0, k === 'sun' ? '#FFF3B0' : '#7FC8FF'); g.addColorStop(1, k === 'sun' ? '#F59E0B' : '#1E5FB4'); c.fillStyle = g; c.beginPath(); c.arc(px, py, R, 0, 7); c.fill(); return; }
+  if (k === 'sun') {   // 코로나: 원판이 R에 맞도록 사진 전체를 키워 밝게 더한다
+    const dpr0 = window.devicePixelRatio || 1, Q = Math.max(8, Math.min(900, Math.ceil(R * 2.8 * dpr0))), ck = `${Q}`;
+    if (T.ck !== ck) {   // 원판 바깥 1.0R → 1.4R에서 서서히 사라지게(사진 아래 글자도 가려진다)
+      T.ck = ck; const o = T.cbuf || (T.cbuf = document.createElement('canvas')); o.width = o.height = Q; const x = o.getContext('2d'), h = Q / 2, s = (h / 1.4) / (T.scale * T.img.naturalWidth);
+      x.drawImage(T.img, h - T.ox * T.img.naturalWidth * s, h - T.oy * T.img.naturalHeight * s, T.img.naturalWidth * s, T.img.naturalHeight * s);
+      const g = x.createRadialGradient(h, h, h / 1.4 * 0.98, h, h, h / 1.4 * 1.3); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.4, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, Q, Q);
+    }
+    c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(T.cbuf, px - R * 1.4, py - R * 1.4, R * 2.8, R * 2.8); c.restore();
+  }
+  const dpr = window.devicePixelRatio || 1, S = Math.max(6, Math.min(560, Math.ceil(R * 2 * dpr)));
+  const z = toward, d0 = upv[0] * z[0] + upv[1] * z[1] + upv[2] * z[2]; let u = [upv[0] - d0 * z[0], upv[1] - d0 * z[1], upv[2] - d0 * z[2]];
+  const ul = Math.hypot(...u) || 1; u = u.map((v) => v / ul); const r = [z[1] * u[2] - z[2] * u[1], z[2] * u[0] - z[0] * u[2], z[0] * u[1] - z[1] * u[0]];
+  const key = `${S}|${z.map((v) => v.toFixed(3))}|${u.map((v) => v.toFixed(3))}`;
+  if (T.key !== key) {
+    T.key = key; const o = T.buf; o.width = o.height = S; const ox = o.getContext('2d'), im = ox.createImageData(S, S), D = im.data, N = T.N, P = T.px, h = S / 2;
+    for (let j = 0; j < S; j++) { const v = 1 - (j + 0.5) / h; for (let i = 0; i < S; i++) {
+      const w = (i + 0.5) / h - 1, r2 = w * w + v * v; if (r2 > 1.0 + 2 / S) continue;
+      const m = Math.sqrt(Math.max(0, 1 - r2)), n0 = w, n1 = v, n2 = -m;   // 보는 쪽을 향한 법선(화면 오른쪽 · 위 · 깊이)
+      const fx = n0 * r[0] + n1 * r[1] + n2 * r[2], fy = n0 * u[0] + n1 * u[1] + n2 * u[2], fz = n0 * z[0] + n1 * z[1] + n2 * z[2];
+      const tx = Math.min(N - 1, Math.max(0, ((fx + 1) / 2 * N) | 0)), ty = Math.min(N - 1, Math.max(0, ((1 - fy) / 2 * N) | 0)), q = (ty * N + tx) * 4;
+      let R0 = P[q], G0 = P[q + 1], B0 = P[q + 2];
+      if (k === 'sun') { const ld = 0.5 + 0.5 * Math.pow(m, 0.6); R0 *= ld * 1.08; G0 *= ld * 1.04; B0 *= ld; }
+      else { const lit = Math.min(1, Math.max(0, (fz + 0.08) / 0.3)), day = 0.06 + 0.94 * lit, rim = Math.pow(1 - m, 2.2) * (0.25 + 0.75 * lit);
+        R0 = R0 * day + 4 + 70 * rim; G0 = G0 * day + 8 + 130 * rim; B0 = B0 * day + 22 + 255 * rim; }
+      const p = (j * S + i) * 4, al = Math.min(1, Math.max(0, (1 - Math.sqrt(r2)) * h + 0.5));
+      D[p] = R0; D[p + 1] = G0; D[p + 2] = B0; D[p + 3] = al * 255; } }
+    ox.putImageData(im, 0, 0);
+  }
+  c.drawImage(T.buf, px - R, py - R, R * 2, R * 2);
+}
 ['sun', 'earth'].forEach((k) => getJSON(`/api/sw/img/${k}?meta=1`).then((m) => { SW3IMG.meta[k] = m; sw3dDraw(); }).catch(() => {}));
 // 장면의 시간: 이벤트 시작부터 (도달 + 24시간) 또는 (폭풍 끝 + 6시간)까지
 function sw3dSpan(ev) {
@@ -5901,21 +6327,19 @@ function sw3dKp(t) {   // 그 시각의 실제 Kp(NOAA 3시간 값)
   return null;
 }
 function sw3dDraw() {
-  const cv = $('sw3d'); if (!cv || !cv.isConnected || !cv.offsetWidth) return;
-  const dpr = window.devicePixelRatio || 1, w = cv.offsetWidth, h = 360; cv.width = w * dpr; cv.height = h * dpr;
+  const cv = $('sw3d'); if (!SW.s || !cv || !cv.isConnected || !cv.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.offsetWidth, h = cv.offsetHeight; cv.width = w * dpr; cv.height = h * dpr;
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
   // 별
   c.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 90; i++) { const x = (i * 97.13) % w, y = (i * 53.7 + i * i * 0.31) % h; c.fillRect(x, y, i % 7 ? 1 : 1.6, i % 7 ? 1 : 1.6); }
-  const cy = Math.cos(SW3.yaw), sy = Math.sin(SW3.yaw), cp = Math.cos(SW3.pitch), sp = Math.sin(SW3.pitch), sc = Math.min(w, 540) / 2.6 * SW3.zoom;
+  const cy = Math.cos(SW3.yaw), sy = Math.sin(SW3.yaw), cp = Math.cos(SW3.pitch), sp = Math.sin(SW3.pitch), sc = Math.min(w / 1.35, h / 1.05) * SW3.zoom;
   const P = (x, y, z) => { x -= 0.5; const x1 = x * cy - z * sy, z1 = x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = 3 / (3 + z2); return [w / 2 + (x1 - SW3.pan[0]) * sc * f, h / 2 - (y1 - SW3.pan[1]) * sc * f, f]; };
   const line = (pts, col, wd = 1, dash) => { c.beginPath(); pts.forEach((p, i) => { const q = P(...p); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.strokeStyle = col; c.lineWidth = wd; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
-  const label = (x, y, z, t, col = '#C9D3EA', dy = -10) => { const [px, py] = P(x, y, z); c.fillStyle = col; c.font = '600 13px Pretendard, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(t, px, py + dy); };
-  const disc = (img, x, y, z, r, fb1, fb2, glow) => { const [px, py, f] = P(x, y, z), R = r * sc * f;
-    if (glow) { const g = c.createRadialGradient(px, py, R * 0.8, px, py, R * 2.2); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(px, py, R * 2.2, 0, 7); c.fill(); }
-    c.save(); c.beginPath(); c.arc(px, py, R, 0, 7); c.clip();
-    if (img.complete && img.naturalWidth) c.drawImage(img, px - R * 1.03, py - R * 1.03, R * 2.06, R * 2.06);   // 사진 테두리 여백만큼 살짝 크게
-    else { const g = c.createRadialGradient(px - R * .3, py - R * .3, 1, px, py, R); g.addColorStop(0, fb1); g.addColorStop(1, fb2); c.fillStyle = g; c.fillRect(px - R, py - R, R * 2, R * 2); }
-    c.restore(); return [px, py, R]; };
+  const label = (x, y, z, t, col = '#C9D3EA', dy = -10) => { const [px, py] = P(x, y, z); c.fillStyle = col; c.font = `600 ${getComputedStyle(cv).fontSize} Pretendard, system-ui, sans-serif`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = '#0A0C14'; const hw = c.measureText(t).width / 2 + 8, lx = px > 0 && px < w ? Math.max(hw, Math.min(w - hw, px)) : px; c.strokeText(t, lx, py + dy); c.fillText(t, lx, py + dy); };
+  const rot = (v) => { const x1 = v[0] * cy - v[2] * sy, z1 = v[0] * sy + v[2] * cy; return [x1, v[1] * cp - z1 * sp, v[1] * sp + z1 * cp]; };   // 방향만 화면 좌표로
+  const disc = (k, x, y, z, r, toward, glow) => { const [px, py, f] = P(x, y, z), R = r * sc * f;
+    if (glow) { const g = c.createRadialGradient(px, py, R * 0.8, px, py, R * 2.4); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(px, py, R * 2.4, 0, 7); c.fill(); }
+    sw3dBall(c, k, px, py, R, rot(toward), rot([0, 1, 0])); return [px, py, R]; };
   const ev = sw3dEvents().find((e) => e.id === SW.ev3) || sw3dEvents()[0], t = +($('sw3dT').value) / 100;
   const span = ev ? sw3dSpan(ev) : null, now = span ? span.t0 + t * (span.t1 - span.t0) : Date.now(), el = span ? (now - span.t0) / 3600e3 : 0;
   const v = ev ? sw3dSpeed(ev) : 0, hours = v ? 1.496e8 / v / 3600 : 0, frontR = hours ? Math.min(1.15, el / hours) : 0, arrived = hours && el >= hours;
@@ -5926,7 +6350,7 @@ function sw3dDraw() {
   line([[0, 0, 0], [1, 0, 0]], 'rgba(160,180,230,.2)', 1, [2, 5]);
   // 태양 (R 이벤트 시작 직후 밝게)
   const flash = isR && el >= 0 && el < 2 ? 1 - el / 2 : 0;
-  disc(SW3IMG.sun, 0, 0, 0, 0.08, '#FFF3B0', '#F59E0B', `rgba(255,190,80,${0.35 + flash * 0.6})`);
+  disc('sun', 0, 0, 0, 0.08, [1, 0, 0], `rgba(255,170,60,${0.3 + flash * 0.6})`);
   label(0, 0.1, 0, flash > 0 ? '태양 · 폭발 직후' : '태양');
   // CME 원뿔 — 앞면이 1AU로 나아간다
   if (v && (ev.phenomenon === 'ph-cme' || ev.phenomenon === 'ph-radio') && el >= 0) {
@@ -5939,9 +6363,9 @@ function sw3dDraw() {
   // 입자(S): 태양에서 지구 쪽으로 흐름
   if (isS && el >= 0) for (let i = 0; i < 26; i++) { const a = i * 0.7, r = 0.1 + ((el / 6 + i / 26) % 1) * 0.86; const [px, py] = P(r, Math.sin(a) * 0.05, Math.cos(a) * 0.05); c.fillStyle = 'rgba(214,59,110,.85)'; c.fillRect(px - 1.5, py - 1.5, 3, 3); }
   // L1
-  const [lx, ly] = P(0.94, 0, 0); c.fillStyle = '#9FB4E8'; c.fillRect(lx - 3, ly - 3, 6, 6); label(0.94, 0, 0, 'L1 (DSCOVR·ACE)', '#9FB4E8', 16);
+  const [lx, ly] = P(0.94, 0, 0); c.fillStyle = '#9FB4E8'; c.fillRect(lx - 3, ly - 3, 6, 6); label(0.94, 0, 0, 'L1 (DSCOVR·ACE)', '#9FB4E8', -30);
   // 자기권계면: Kp가 높을수록 지구 쪽으로 눌린다(대략 10.5 − 0.55·Kp 지구반경, 추정)
-  const mpRe = Math.max(5.5, 10.5 - 0.55 * kpv), scaleRe = 0.0035, mp = [];
+  const mpRe = Math.max(5.5, 10.5 - 0.55 * kpv), scaleRe = 0.0048, mp = [];
   for (let a = -1.35; a <= 1.35; a += 0.08) mp.push([1 - mpRe * scaleRe * Math.cos(a) * 1.0, Math.sin(a) * mpRe * scaleRe * 1.6, 0]);
   const hot = g >= 1;
   line(mp, hot ? `rgba(255,${120 - g * 15},${90 - g * 10},.95)` : 'rgba(120,150,220,.6)', hot ? 2.6 : 1.4);
@@ -5949,33 +6373,27 @@ function sw3dDraw() {
   const geoOut = mpRe < 6.6, geo = []; for (let a = 0; a <= 6.3; a += 0.12) geo.push([1 + Math.cos(a) * 6.6 * scaleRe, 0, Math.sin(a) * 6.6 * scaleRe]);
   line(geo, geoOut ? 'rgba(255,80,80,.95)' : 'rgba(214,59,110,.7)', geoOut ? 2 : 1.1);
   // 지구 (사진) + 오로라 · 전리권
-  const [ex, ey, eR] = disc(SW3IMG.earth, 1, 0, 0, 0.013, '#7FC8FF', '#1E5FB4', 'rgba(120,180,255,.25)');
+  const [ex, ey, eR] = disc('earth', 1, 0, 0, 0.017, [-1, 0, 0], 'rgba(110,170,255,.22)');
   if (hot || (isG && arrived)) { const a = Math.min(0.9, 0.25 + g * 0.18); c.strokeStyle = `rgba(80,255,150,${a})`; c.lineWidth = Math.max(1.5, eR * 0.18);
     for (const s0 of [-1, 1]) { c.beginPath(); c.ellipse(ex, ey + s0 * eR * (0.78 - g * 0.06), eR * (0.42 + g * 0.06), eR * 0.12, 0, 0, 7); c.stroke(); } }
   if (isI || hot) { c.beginPath(); c.arc(ex, ey, eR * 1.25, 0, 7); c.strokeStyle = `rgba(20,163,127,${isI ? 0.9 : 0.5})`; c.lineWidth = 2; c.stroke(); }
-  label(1, -0.035, 0, `지구 · 자기권계면 약 ${mpRe.toFixed(1)}Re`, '#C9D3EA', 0);
-  // HUD — 자리 4칸을 고정하고 글자만 바꾼다(재생 중 흔들리지 않게)
-  const hudEl = $('sw3dHud');
-  if (!hudEl.children.length) hudEl.innerHTML = '<span></span><span></span><span></span><span></span>';
-  const slots = [
-    [ev ? `${swShort(new Date(now).toISOString())} UTC · +${String(Math.max(0, Math.round(el))).padStart(2, ' ')}h` : '', ''],
-    [`Kp ${kp == null ? '—' : kp.toFixed(2)}${g ? ` · G${g}` : ''}`, g ? 'g' : kpv >= 4 ? 'w' : 'ok'],
-    [v ? (arrived ? 'CME 도달 시각 지남' : `도달까지 ${Math.max(0, Math.round(hours - el))}h`) : '', arrived ? 'w' : ''],
-    [geoOut ? 'GEO 자기권 밖 노출(추정)' : hot ? '오로라 확대 · 전리권 교란 가능' : '', geoOut ? 'g' : 'w'],
-  ];
-  slots.forEach(([t, c], i) => { const el2 = hudEl.children[i]; const cls = t ? c : 'off'; if (el2.textContent !== t) el2.textContent = t || '·'; if (el2.className !== cls) el2.className = cls; });
-  const D = swBy('domains');
-  { const tx = span ? `${Math.round(el)} / ${Math.round((span.t1 - span.t0) / 3600e3)}시간` : ''; if ($('sw3dTxt').textContent !== tx) $('sw3dTxt').textContent = tx; }
-  const noteHtml = !ev ? '이벤트가 없어요.' : v
-    ? `<b>${swE(ev.title)}</b> · 도달 추정 ${swShort(new Date(Date.parse(ev.startAt) + hours * 3600e3).toISOString())} UTC (약 ${Math.round(hours)}시간)${ev.sample ? ' · 예시' : ''}`
-    : `<b>${swE(ev.title)}</b> · ${swShort(ev.startAt)} UTC${ev.sample ? ' · 예시' : ''}`;
-  if ($('sw3dNote').dataset.h !== noteHtml) { $('sw3dNote').innerHTML = noteHtml; $('sw3dNote').dataset.h = noteHtml; }
-  const m = SW3IMG.meta; if (!$('sw3dSrc').textContent || !SW3P.on) $('sw3dSrc').textContent = `${m.sun?.source || 'NASA SDO'} · ${m.earth?.source || 'NASA EPIC'} · 축척 없음 · 자기권계면은 추정`;
+  label(1, -0.035, 0, `지구 · 자기권계면 약 ${mpRe.toFixed(1)}Re`, '#C9D3EA', 34);
+  // 장면 수치: 오른쪽 등급 영역과 같은 이름표와 값 모양으로 적는다
+  const fact = (k, x, cl) => `<div><dt>${k}</dt><dd${cl ? ` class="${cl}"` : ''}>${x}</dd></div>`, put = (id, h) => { const el = $(id); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } };
+  const eta = v ? new Date(Date.parse(ev.startAt) + hours * 3600e3).toISOString() : '', total = span ? (span.t1 - span.t0) / 3600e3 : 0;
+  put('sw3dHud', !ev ? '' : fact('장면 시각', `${swShort(new Date(now).toISOString())} UTC`) + fact('Kp', kp == null ? '자료 없음' : kp.toFixed(2) + (g ? ` (G${g})` : ''), kp == null ? 'q' : g ? 'g' : kpv >= 4 ? 'w' : 'ok')
+    + (v ? fact('지구 도달(추정)', `${swShort(eta)} UTC`) + fact('남은 시간', arrived ? '도달함' : `${Math.max(0, Math.round(hours - el))}시간`) : ''));
+  put('sw3dWarn', geoOut ? 'GEO 자기권 밖 노출(추정)' : hot ? '오로라 확대 · 전리권 교란 가능' : ''); $('sw3dWarn').className = `dv-warn${geoOut ? ' g' : ''}`;
+  put('sw3dNote', ev ? '' : '이벤트가 없습니다.');
+  // 재생 막대: 지나온 만큼 채우고, 지구에 닿는 시점을 막대 위에 표시한다
+  put('sw3dTxt', span ? `<b>${Math.round(el)}</b> / ${Math.round(total)}시간` : '');
+  $('sw3dT').parentElement.style.setProperty('--p', t); $('sw3dMark').hidden = !v; if (v) $('sw3dMark').style.setProperty('--at', hours / total);
+  const m = SW3IMG.meta; if (!$('sw3dSrc').textContent || !SW3P.on) $('sw3dSrc').innerHTML = `<dt>태양 사진</dt><dd>${swE(m.sun?.source || 'NASA SDO')}</dd><dt>지구 사진</dt><dd>${swE((m.earth?.source || 'NASA EPIC').replace(/(\d\d:\d\d):\d\d/, '$1'))}</dd><dt>그림 기준</dt><dd>거리와 크기는 실제 비율이 아니며, 자기권계면은 추정값입니다.</dd>`;
 }
 // 재생: 시간 막대를 처음부터 끝까지 12초에 움직인다(벽시계 기준이라 화면이 느려도 12초). 재생 중에도 끌어 돌리기·확대는 된다
 const SW3P = { on: false, raf: 0, t0: 0, from: 0, DUR: 12000 };
 function sw3dPlay(on) {
-  SW3P.on = on; $('sw3dPlay').textContent = on ? '❚❚' : '▶'; $('sw3dPlay').setAttribute('aria-label', on ? '멈춤' : '재생');
+  SW3P.on = on; $('sw3dPlay').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${on ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.2v13.6L19 12z'}"/></svg>`; $('sw3dPlay').setAttribute('aria-label', on ? '멈춤' : '재생');
   cancelAnimationFrame(SW3P.raf); if (!on) return;
   if (+$('sw3dT').value >= 99.9) $('sw3dT').value = 0;
   SW3P.from = +$('sw3dT').value; SW3P.t0 = performance.now();
@@ -6013,7 +6431,8 @@ $('sw3dT').oninput = () => { if (SW3P.on) sw3dPlay(false); sw3dDraw(); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   document.addEventListener('click', (e) => { const b = e.target.closest('#swArea [data-sw3z]'); if (!b) return; const k = b.dataset.sw3z;
     if (k === 'reset') { SW3.yaw = -0.55; SW3.pitch = 0.38; zoomTo(1); } else zoomTo(SW3.zoom * (k === 'in' ? 1.4 : 1 / 1.4)); });
-  window.addEventListener('resize', () => sw3dDraw());
+  new ResizeObserver(() => sw3dDraw()).observe(cv);
+  new ResizeObserver(() => swRenderTimeline()).observe($('swTimeline'));
 })();
 document.addEventListener('mousemove', (e) => {
   const tip = $('swTip'); if (!tip) return; const m = e.target.closest && e.target.closest('#swTimeline [data-tip]');
@@ -6045,38 +6464,37 @@ function swRenderScore() {
   const S = SW.s, M = swBy('models'), runs = swScoreRuns(), ids = [...new Set(runs.map((r) => r.model))];
   const order = ['m-forecaster', 'm-assa', 'm-rstat', 'm-climo', 'm-persist']; ids.sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
   const days = [...new Set(runs.map((r) => String(r.windowStart).slice(0, 10)))].sort();
-  $('swScoreSub').textContent = runs.length ? `M급 이상 플레어 · 24시간 확률예보 · ${days[0]} ~ ${days[days.length - 1]} · ${days.length}일${runs.some((r) => r.sample) ? ' · 예시 데이터' : ''}` : '채점할 확률 예보가 아직 없어요.';
+  $('swScoreSub').textContent = runs.length ? `M급 이상 플레어 · 24시간 확률예보 · ${days[0]} ~ ${days[days.length - 1]}${runs.some((r) => r.sample) ? ' · 예시 데이터' : ''}` : '채점할 확률 예보가 아직 없어요.';
   $('swScoreCtl').innerHTML = [0.3, 0.5].map((t) => `<button data-swthr="${t}" class="${SWS.thr === t ? 'on' : ''}">경보 기준 ${t * 100}%</button>`).join('');
   const ms = ids.map((id) => [id, swMetrics(runs.filter((r) => r.model === id), SWS.thr)]).filter(([, m]) => m);
   const best = (k, lo) => ms.reduce((b, [id, m]) => (b == null || (lo ? m[k] < b[1] : m[k] > b[1]) ? [id, m[k]] : b), null)?.[0];
   const hum = (ms.find(([id]) => id === 'm-forecaster') || [])[1];
   const B = { brier: best('brier', true), bss: best('bss'), auc: best('auc'), tss: best('tss'), far: best('far', true) };
   const f2 = (x) => x.toFixed(2), pc = (x) => Math.round(x * 100) + '%';
-  $('swScoreTbl').innerHTML = `<table><caption>모델별 점수 <span class="sw-sub">· 초록 = 1등</span></caption><thead><tr><th>모델</th><th>단계</th><th class="num">예보 수</th><th class="num">Brier ↓</th><th class="num">BSS ↑</th><th class="num">ROC 면적 ↑</th><th class="num">TSS ↑</th><th class="num">적중률(POD)</th><th class="num">오경보율(FAR) ↓</th><th class="num">예보관 대비</th></tr></thead><tbody>${ms.map(([id, m]) =>
+  $('swScoreTbl').innerHTML = `<table><caption>모델별 점수 <span class="sw-sub">지표마다 가장 좋은 값은 초록색</span></caption><thead><tr><th>모델</th><th>단계</th><th class="num">예보 수</th><th class="num">Brier ↓</th><th class="num">BSS ↑</th><th class="num">ROC 면적 ↑</th><th class="num">TSS ↑</th><th class="num">적중률(POD)</th><th class="num">오경보율(FAR) ↓</th><th class="num">예보관 대비</th></tr></thead><tbody>${ms.map(([id, m]) =>
     `<tr class="${id === 'm-forecaster' ? 'hum' : ''}"><td><span style="display:inline-block;width:14px;height:3px;border-radius:2px;background:${swMCol(id)};vertical-align:3px;margin-right:6px"></span><b>${swE(M.get(id)?.name || id)}</b></td><td>${swE(STAGE[M.get(id)?.stage] || M.get(id)?.stage || '')}</td>
      <td class="num">${m.n}</td><td class="num ${B.brier === id ? 'best' : ''}">${f2(m.brier)}</td><td class="num ${B.bss === id ? 'best' : ''}">${f2(m.bss)}</td><td class="num ${B.auc === id ? 'best' : ''}">${f2(m.auc)}</td>
      <td class="num ${B.tss === id ? 'best' : ''}">${f2(m.tss)}</td><td class="num">${pc(m.pod)}</td><td class="num ${B.far === id ? 'best' : ''}">${pc(m.far)}</td>
      <td class="num">${id === 'm-forecaster' ? '기준' : hum ? `${(hum.brier - m.brier) / hum.brier >= 0 ? '+' : ''}${Math.round(((hum.brier - m.brier) / hum.brier) * 100)}%` : '—'}</td></tr>`).join('')}</tbody></table>`;
   // ROC · 신뢰도: 0~1 정사각형
-  const sq = (inner, xl, yl) => { const Z = 260, pad = 34, sx = (v) => pad + v * (Z - pad - 8), sy = (v) => Z - pad - v * (Z - pad - 8);
-    let g = ''; for (let i = 0; i <= 4; i++) { const v = i / 4; g += `<line class="grid" x1="${sx(v)}" y1="${sy(0)}" x2="${sx(v)}" y2="${sy(1)}"/><line class="grid" x1="${sx(0)}" y1="${sy(v)}" x2="${sx(1)}" y2="${sy(v)}"/><text class="ax" x="${sx(v)}" y="${Z - pad + 14}" text-anchor="middle">${v}</text><text class="ax" x="${pad - 6}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`; }
-    return `<svg viewBox="0 0 ${Z} ${Z}" style="max-width:340px">${g}<line class="diag" x1="${sx(0)}" y1="${sy(0)}" x2="${sx(1)}" y2="${sy(1)}"/>${inner(sx, sy)}<text class="ax" x="${(Z + pad) / 2}" y="${Z - 2}" text-anchor="middle">${xl}</text><text class="ax" transform="translate(10 ${(Z - pad) / 2}) rotate(-90)" text-anchor="middle">${yl}</text></svg>`; };
-  const legend = `<div class="sw-legend2">${ms.map(([id]) => `<span><i style="background:${swMCol(id)}${swMDash(id) ? ';opacity:.8' : ''}"></i>${swE(M.get(id)?.name || id)}${swMDash(id) ? ' (기준선)' : ''}</span>`).join('')}</div>`;
-  $('swRoc').innerHTML = sq((sx, sy) => ms.map(([id, m]) => `<polyline points="${m.roc.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')}" fill="none" stroke="${swMCol(id)}" stroke-width="2" stroke-dasharray="${swMDash(id)}"><title>${swE(M.get(id)?.name || id)} · 면적 ${m.auc.toFixed(2)}</title></polyline>`).join(''), '오경보 비율(POFD)', '적중률(POD)') + legend;
-  $('swRel').innerHTML = sq((sx, sy) => ms.map(([id, m]) => `<polyline points="${m.rel.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')}" fill="none" stroke="${swMCol(id)}" stroke-width="2" stroke-dasharray="${swMDash(id)}"/>${m.rel.map(([x, y, n]) => `<circle cx="${sx(x)}" cy="${sy(y)}" r="4.5" fill="${swMCol(id)}" stroke="var(--surface)" stroke-width="2"><title>${swE(M.get(id)?.name || id)} · 예보 ${Math.round(x * 100)}% → 실제 ${Math.round(y * 100)}% (${n}회)</title></circle>`).join('')}`).join(''), '예보 확률', '실제 발생 비율') + legend;
+  const sq = (box, inner, xl, yl) => { const W = $(box).clientWidth, H = $(box).clientHeight; if (!W || !H) return ''; const fs = parseFloat(getComputedStyle($(box)).fontSize), l = fs * 4.2, b = fs * 3.4, sx = (v) => l + v * (W - l - 8), sy = (v) => H - b - v * (H - b - 10);
+    let g = ''; for (let i = 0; i <= 4; i++) { const v = i / 4; g += `<line class="grid" x1="${sx(0)}" y1="${sy(v)}" x2="${sx(1)}" y2="${sy(v)}"/><text class="ax" x="${sx(v)}" y="${H - b + fs * 1.3}" text-anchor="${i === 4 ? 'end' : 'middle'}">${v}</text><text class="ax" x="${l - 8}" y="${sy(v) + fs * 0.36}" text-anchor="end">${v}</text>`; }
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}<line class="diag" x1="${sx(0)}" y1="${sy(0)}" x2="${sx(1)}" y2="${sy(1)}"/>${inner(sx, sy)}<text class="ax" x="${(W + l) / 2}" y="${H - 5}" text-anchor="middle">${xl}</text><text class="ax" transform="translate(${fs} ${(H - b) / 2}) rotate(-90)" text-anchor="middle">${yl}</text></svg>`; };
+  $('swRoc').innerHTML = sq('swRoc', (sx, sy) => ms.map(([id, m]) => `<polyline points="${m.roc.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')}" fill="none" stroke="${swMCol(id)}" stroke-width="2" stroke-dasharray="${swMDash(id)}"><title>${swE(M.get(id)?.name || id)} · 면적 ${m.auc.toFixed(2)}</title></polyline>`).join(''), '오경보 비율(POFD)', '적중률(POD)');
+  $('swRel').innerHTML = sq('swRel', (sx, sy) => ms.map(([id, m]) => `<polyline points="${m.rel.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')}" fill="none" stroke="${swMCol(id)}" stroke-width="2" stroke-dasharray="${swMDash(id)}"/>${m.rel.map(([x, y, n]) => `<circle cx="${sx(x)}" cy="${sy(y)}" r="4.5" fill="${swMCol(id)}" stroke="var(--surface)" stroke-width="2"><title>${swE(M.get(id)?.name || id)} · 예보 ${Math.round(x * 100)}% → 실제 ${Math.round(y * 100)}% (${n}회)</title></circle>`).join('')}`).join(''), '예보 확률', '실제 발생 비율');
   // 일별 비교: 모델별 막대(같은 날 나란히) + 발생일 표시
-  const W = 900, H = 170, L = 36, top = 10, bot = 26, dw = (W - L - 8) / Math.max(1, days.length), bw = Math.max(1.5, (dw - 2) / Math.max(1, ms.length));
+  const W = $('swDaily').clientWidth || 900, H = $('swDaily').clientHeight || 180, fs = parseFloat(getComputedStyle($('swDaily')).fontSize), L = fs * 3.4, top = fs, bot = fs * 1.9, dw = (W - L - 8) / Math.max(1, days.length), bw = Math.max(1.5, (dw - 2) / Math.max(1, ms.length));
   const Y = (v) => top + (1 - v) * (H - top - bot);
   let bars = '', ev = '', ax = '';
   days.forEach((d, i) => {
     const x0 = L + i * dw; const obs = runs.find((r) => String(r.windowStart).startsWith(d) && r.observed);
-    if (obs) ev += `<rect x="${x0}" y="${top}" width="${dw}" height="${H - top - bot}" fill="var(--danger-bg)"/><rect x="${x0}" y="${H - bot + 2}" width="${dw}" height="4" rx="2" fill="var(--danger)"/>`;
+    if (obs) ev += `<rect x="${x0}" y="${top}" width="${dw}" height="${H - top - bot}" fill="var(--danger)" fill-opacity=".1"/><rect x="${x0}" y="${H - bot + 2}" width="${dw}" height="4" rx="2" fill="var(--danger)"/>`;
     ms.forEach(([id], k) => { const r = runs.find((q) => q.model === id && String(q.windowStart).startsWith(d)); if (r) bars += `<rect x="${x0 + 1 + k * bw}" y="${Y(r.prob)}" width="${Math.max(1, bw - 0.6)}" height="${Y(0) - Y(r.prob)}" rx="1" fill="${swMCol(id)}" fill-opacity="${swMDash(id) ? 0.45 : 0.9}"><title>${d} · ${swE(M.get(id)?.name || id)} ${Math.round(r.prob * 100)}%${obs ? ' · 실제 발생' : ''}</title></rect>`; });
-    if (i % 7 === 0) ax += `<text class="ax" x="${x0}" y="${H - 6}">${d.slice(5).replace('-', '/')}</text>`;
+    if (i % 7 === 0 && x0 < W - fs * 2.8) ax += `<text class="ax" x="${x0}" y="${H - 6}">${d.slice(5).replace('-', '/')}</text>`;
   });
   [0, 0.5, 1].forEach((v) => { ax += `<line class="grid" x1="${L}" y1="${Y(v)}" x2="${W - 8}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v * 100}%</text>`; });
   ax += `<line x1="${L}" y1="${Y(SWS.thr)}" x2="${W - 8}" y2="${Y(SWS.thr)}" stroke="var(--text)" stroke-dasharray="4 4"/><text class="ax" x="${W - 10}" y="${Y(SWS.thr) - 4}" text-anchor="end">경보 기준 ${SWS.thr * 100}%</text>`;
-  $('swDaily').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="min-width:640px">${ev}${ax}${bars}</svg>${legend}`;
+  $('swDaily').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ev}${ax}${bars}${ax.match(/<text[^]*?<\/text>/g).slice(-1)}</svg>`;
   $('swExpModel').innerHTML = ids.filter((id) => !swMDash(id)).map((id) => `<option value="${swE(id)}">${swE(M.get(id)?.name || id)}</option>`).join('');
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('#swArea [data-swthr]'); if (b) { SWS.thr = +b.dataset.swthr; swRenderScore(); } });
@@ -6128,13 +6546,14 @@ function swAsk(key, q) {
   const text = `${q}\n\n— 맥락(Work 화면): ${ctx}\n답은 한국어로 짧게, 근거(데이터·이벤트·출처)를 붙여 주세요. 데이터는 GET /api/state, 연결은 /api/graph/trace로 볼 수 있어요. 예시 데이터는 예시라고 밝혀 주세요. 남길 만한 발견이면 인사이트 후보(insights, status candidate)로 제안(diff)해 주세요.`;
   return sendInstruction(text, { err: '질문을 보내지 못했어요' });
 }
-function swRenderInsights() {
-  const S = SW.s, E = swBy('events'), DS = swBy('datasets'), A = swBy('agents');
-  const ins = (S.insights || []).slice().sort((a, b) => (a.status === 'candidate' ? -1 : 1) - (b.status === 'candidate' ? -1 : 1));
-  $('swInsights').innerHTML = ins.length ? ins.map((i) => `<div class="sw-ins"><div class="it">💡 ${swE(i.title)} ${swNatTag('ins', i)}</div>
-      <div class="ie">${swE(i.evidence || '')}</div><div>${(i.events || []).map((x) => `<span class="sw-pill">${swE((E.get(x)?.title || x).replace('[예시] ', ''))}</span>`).join('')}${swPills(i.datasets, DS)}${i.by && A.get(i.by) ? `<span class="sw-pill">${swE(A.get(i.by).name)}</span>` : ''}</div>
-      <div class="ia"><button data-insq="${swE(i.id)}" data-q="이 인사이트의 근거를 다시 확인해 줘 — 데이터 구간, 과거 사례 수, 반대 사례는?">근거 다시 보기</button><button data-insq="${swE(i.id)}" data-q="이 인사이트를 채택하면 어떤 예보·모델에 쓸 수 있을까?">어디에 쓸까</button><button data-insq="${swE(i.id)}" data-q="이 인사이트를 ${i.status === 'candidate' ? '채택' : '다시 후보로'}하려고 해. 상태를 바꾸는 제안을 올려 줘">${i.status === 'candidate' ? '채택 제안 받기' : '되돌리기'}</button></div></div>`).join('')
-    : '<div class="sw-empty">없음</div>';
+function swRenderInsights() {   // 근거가 된 이벤트의 순서와 자료를 한눈에 보이게 펼친다
+  const S = SW.s, E = swBy('events'), DS = swBy('datasets'), A = swBy('agents'), ST = { candidate: '후보', accepted: '채택', rejected: '기각' };
+  const ins = (S.insights || []).slice().sort((a, b) => (a.status === 'candidate' ? -1 : 1) - (b.status === 'candidate' ? -1 : 1)), no = '<li class="sw-sub">없음</li>';
+  $('swInsights').innerHTML = ins.length ? ins.map((i) => { const ev = (i.events || []).map((x) => E.get(x)).filter(Boolean).sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
+    return `<article class="ins"><header><div><h3>${swE(i.title)}</h3><p>${swE(i.evidence || '')}</p></div><dl><div><dt>상태</dt><dd>${ST[i.status] || swE(i.status)}</dd></div><div><dt>찾은 에이전트</dt><dd>${swE(A.get(i.by)?.name || '-')}</dd></div>${i.sample ? '<div><dt>자료</dt><dd>예시</dd></div>' : ''}</dl></header>
+      <div class="pg-two in"><section><div class="pg-bar"><h3>근거 이벤트</h3><span>발생 순서</span></div><ol class="flow">${ev.map((e, k) => `${k ? `<li class="gap">${Math.round((Date.parse(e.startAt) - Date.parse(ev[k - 1].startAt)) / 36e5 * 10) / 10}시간 뒤</li>` : ''}<li style="--dc:${swDC((e.domains || [])[0])}"><button type="button" data-swgo="${swE(e.id)}"><i>${swE(e.scale || String((e.domains || [''])[0]).slice(-1))}</i><span><b>${swE(e.title)}</b><small>${swShort(e.startAt)} UTC</small></span></button></li>`).join('') || no}</ol></section>
+      <section><div class="pg-bar"><h3>근거 자료</h3><span>${(i.datasets || []).length}종</span></div><ul class="src">${(i.datasets || []).map((x) => DS.get(x)).filter(Boolean).map((d) => `<li><b>${swE(d.name)}</b><small>${swE(d.provider || '')}${d.period ? ` · ${swE(d.period)}` : ''}</small><span class="ac ${d.access}">${ACCESS[d.access]}</span></li>`).join('') || no}</ul></section></div>
+      <div class="ia"><button data-insq="${swE(i.id)}" data-q="이 인사이트의 근거를 다시 확인해 줘. 데이터 구간, 과거 사례 수, 반대 사례는?">근거 다시 보기</button><button data-insq="${swE(i.id)}" data-q="이 인사이트를 채택하면 어떤 예보·모델에 쓸 수 있을까?">어디에 쓸까</button><button data-insq="${swE(i.id)}" data-q="이 인사이트를 ${i.status === 'candidate' ? '채택' : '다시 후보로'}하려고 해. 상태를 바꾸는 제안을 올려 줘">${i.status === 'candidate' ? '채택 제안 받기' : '되돌리기'}</button></div></article>`; }).join('') : '<div class="sw-empty">인사이트가 없습니다.</div>';
 }
 document.addEventListener('click', (e) => {
   const iq = e.target.closest('#swArea [data-insq]');
@@ -6192,16 +6611,20 @@ function swAudText(dr, aud) {
 }
 function swRenderFcst() {
   const dr = swDraft(), D = swBy('domains');
-  $('swFcSub').textContent = `${dr.day}`;
+  $('swFcSub').textContent = dr.day;
   $('swFcAud').innerHTML = [['general', '일반'], ...(SW.s.stakeholders || []).map((x) => [x.id, x.name])].map(([k, l]) => `<button data-swaud="${swE(k)}" class="${SWF.aud === k ? 'on' : ''}">${swE(l)}</button>`).join('');
-  $('swFcGrid').innerHTML = Object.entries(dr.d).map(([k, v]) => `<div class="card sw-fc" style="--dc:${swDC(k)}"><div class="hd"><b><i>${swE(D.get(k)?.code)}</i>${swE(D.get(k)?.name)}</b>
-      <select data-swlv="${k}" aria-label="${swE(D.get(k)?.name)} 등급"><option value="-1" ${v.lv < 0 ? 'selected' : ''}>판단 보류</option>${LEVELS.map((l, i) => `<option value="${i}" ${i === v.lv ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <textarea data-swtx="${k}">${swE(v.text)}</textarea><div class="src">근거 · ${v.src.map(swE).join(' · ')}</div></div>`).join('');
+  $('swFcGrid').innerHTML = Object.entries(dr.d).map(([k, v]) => `<div class="fc" style="--dc:${swDC(k)}"><div class="dm"><b><i>${swE(D.get(k)?.code)}</i> ${swE(D.get(k)?.name)}</b>
+      <select data-swlv="${k}" class="l${v.lv}" aria-label="${swE(D.get(k)?.name)} 등급"><option value="-1" ${v.lv < 0 ? 'selected' : ''}>판단 보류</option>${LEVELS.map((l, i) => `<option value="${i}" ${i === v.lv ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="tx"><textarea data-swtx="${k}" aria-label="${swE(D.get(k)?.name)} 예보 문장">${swE(v.text)}</textarea><p><span>근거</span> ${v.src.map(swE).join(', ')}</p></div></div>`).join('');
   swRenderAud(dr);
 }
 function swRenderAud(dr) {
-  const t = swAudText(dr || swDraft(), SWF.aud); if (!t) return;
-  $('swFcText').innerHTML = `<h3>${swE(t.title)}</h3>${t.concern ? `<div class="cn">걱정하는 영향: ${swE(t.concern)}</div>` : ''}<ul>${t.lines.map((l) => `<li>${swE(l)}</li>`).join('')}</ul>`;
+  dr = dr || swDraft(); const t = swAudText(dr, SWF.aud), D = swBy('domains'); if (!t) return;
+  document.querySelectorAll('#swFcGrid select').forEach((s) => { s.className = `l${s.value}`; });
+  const sh = (SW.s.stakeholders || []).find((x) => x.id === SWF.aud), L = Object.fromEntries(Object.entries(dr.d).map(([k, v]) => [k, LVTXT(v.lv)]));
+  const rows = sh ? (SECTOR[sh.sector] || (() => []))(L).map(([k, x]) => [k, x.endsWith(L[k]) ? x.slice(0, -L[k].length).trim() : x]) : Object.entries(dr.d).map(([k, v]) => [k, v.text]);
+  $('swFcText').innerHTML = `<h4>${swE(t.title)}</h4><p class="cn">${dr.day}${t.concern ? ` · ${swE(t.concern)}` : ''}</p>${rows.map(([k, x]) => `<div class="ln" style="--dc:${swDC(k)}"><b class="l${dr.d[k]?.lv}">${swE(L[k])}</b><div><small><i>${swE(D.get(k)?.code)}</i> ${swE(D.get(k)?.name)}</small>${swE(x)}</div></div>`).join('')}`;
+  swRenderSvc();   // 고친 등급을 수요자 서비스에도 바로 반영한다
 }
 document.addEventListener('change', (e) => { const l = e.target.closest('#swArea [data-swlv]'); if (l) { (SWF.edit[l.dataset.swlv] ||= {}).lv = +l.value; swRenderAud(); } });
 document.addEventListener('input', (e) => { const t = e.target.closest('#swArea [data-swtx]'); if (t) { (SWF.edit[t.dataset.swtx] ||= {}).text = t.value; swRenderAud(); } });
@@ -6223,19 +6646,17 @@ $('swFcSave').onclick = async () => {
 
 // ---- 수요자 서비스: 수요자가 영향받는 분야만, 그들의 말로 ----
 const SWV = { sh: '' };
-function swRenderSvc() {
-  const S = SW.s, shs = S.stakeholders || []; if (!shs.length) { $('swSvc').innerHTML = '<div class="card sw-empty" style="padding:14px">수요자가 아직 없어요.</div>'; return; }
+function swRenderSvc() {   // 결론(위험 수준)을 가장 크게, 근거 이벤트는 아래 표로
+  const S = SW.s, shs = S.stakeholders || []; if (!shs.length) { $('swSvc').innerHTML = '<div class="sw-empty">수요자가 없습니다.</div>'; return; }
   if (!shs.some((x) => x.id === SWV.sh)) SWV.sh = shs[0].id;
-  const sh = shs.find((x) => x.id === SWV.sh), D = swBy('domains'), dr = swDraft(), t = swAudText(dr, sh.id), A = (S.agents || []).filter((a) => a.kind === 'domain' && (a.domains || []).some((d) => sh.domains.includes(d)));
+  const sh = shs.find((x) => x.id === SWV.sh), D = swBy('domains'), dr = swDraft(), A = (S.agents || []).filter((a) => a.kind === 'domain' && (a.domains || []).some((d) => sh.domains.includes(d)));
   $('swSvcPick').innerHTML = shs.map((x) => `<button data-swsvc="${swE(x.id)}" class="${x.id === SWV.sh ? 'on' : ''}">${swE(x.name)}</button>`).join('');
   const evs = (S.events || []).filter((e) => !e.sample && (e.domains || []).some((d) => sh.domains.includes(d)) && swDays(e.startAt) <= 30).sort((a, b) => String(b.startAt).localeCompare(String(a.startAt)));
-  const lvl = (d) => dr.d[d] ? `<span class="sw-lv ${dr.d[d].lv < 0 ? 'lx' : 'l' + dr.d[d].lv}">${LVTXT(dr.d[d].lv)}</span>` : '—';
-  $('swSvc').innerHTML = `<div class="card sw-brief"><span class="lb">${swE(sh.name)}</span><div><div class="tx">${swE(t.lines.join(' · '))}</div><div class="meta">${swE(sh.concerns)}</div></div></div>
-    <div class="sw-dpanels">${sh.domains.map((d) => { const ev = evs.filter((e) => e.domains.includes(d));
-      return `<div class="card sw-dp" style="--dc:${swDC(d)}"><div class="hd"><b><i>${swE(D.get(d)?.code)}</i>${swE(D.get(d)?.name)}</b>${lvl(d)}</div><div class="big">${ev.length}<small>건 / 30일</small></div>
-        <div class="last" ${ev[0] ? `data-swgo="${swE(ev[0].id)}"` : ''}>${ev[0] ? `${swE(ev[0].title)}<br><span class="sw-sub">${swShort(ev[0].startAt)} UTC</span>` : '최근 30일 이벤트 없음'}</div></div>`; }).join('')}</div>
-    <div class="card sw-tbl"><table><caption>최근 30일 영향 이벤트</caption><thead><tr><th>날짜</th><th>이벤트</th><th>분야</th></tr></thead><tbody>${evs.length ? evs.map((e) => `<tr data-swgo="${swE(e.id)}" style="cursor:pointer"><td>${swShort(e.startAt)} UTC</td><td>${swE(e.title)}</td><td>${swPills(e.domains, D, 'd')}</td></tr>`).join('') : '<tr><td colspan="3" class="sw-sub">없어요.</td></tr>'}</tbody></table></div>
-    ${A.length ? `<div class="sw-sub" style="margin-top:8px">담당: ${A.map((a) => swE(a.name)).join(', ')}</div>` : ''}`;
+  const L = Object.fromEntries(Object.entries(dr.d).map(([k, v]) => [k, LVTXT(v.lv)])), say = new Map((SECTOR[sh.sector] || (() => []))(L)), ids = [...new Set([...say.keys(), ...sh.domains])];
+  $('swSvc').innerHTML = `<div class="svc">${ids.map((d) => { const n = evs.filter((e) => e.domains.includes(d)).length, t = say.get(d) || D.get(d)?.impact || '', x = t.endsWith(L[d]) ? t.slice(0, -L[d].length).trim() : t;
+      return `<div style="--dc:${swDC(d)}"><span><i>${swE(D.get(d)?.code)}</i> ${swE(D.get(d)?.name)}</span><b class="l${dr.d[d]?.lv}">${swE(L[d] || '-')}</b><p>${swE(x)}</p><small>${swKnown(d) ? `최근 30일 이벤트 ${n}건` : '관측 자료 없음'}</small></div>`; }).join('')}</div>
+    <div class="pg-bar"><h3>영향 이벤트</h3><span>최근 30일 · ${evs.length}건</span>${A.length ? `<span class="r">담당 ${A.map((a) => swE(a.name)).join(', ')}</span>` : ''}</div>
+    <div class="sw-tbl"><table class="t-svc"><thead><tr><th>발생</th><th>분야</th><th>이벤트</th><th>등급</th><th>출처</th></tr></thead><tbody>${evs.length ? evs.map((e) => `<tr><td>${swShort(e.startAt)} UTC</td><td>${(e.domains || []).map((d) => `<b style="color:${swDC(d)}">${swE(D.get(d)?.code)}</b> ${swE(D.get(d)?.name)}`).join(', ')}</td><td><button type="button" data-swgo="${swE(e.id)}">${swE(e.title)}</button></td><td>${e.scale ? `<b>${swE(e.scale)}</b>` : '<span class="sw-sub">등급 없음</span>'}</td><td>${swE(e.source || '-')}</td></tr>`).join('') : '<tr><td colspan="5" class="sw-sub">최근 30일 이벤트가 없습니다.</td></tr>'}</tbody></table></div>`;
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('#swArea [data-swsvc]'); if (b) { SWV.sh = b.dataset.swsvc; swRenderSvc(); } });
 
@@ -6257,41 +6678,45 @@ function swRenderFcScore() {
       return `<tr><td>${swE(f.title)}${swNatTag('fc', f)}${f.status === 'cancelled' ? ' <span class="sw-pill">취소</span>' : ''}<div class="note">${swE(f.source || '센터')} · 발표 ${swShort(f.at)} UTC</div></td><td>${swShort(f.windowStart)} ~ ${swShort(f.windowEnd)}</td><td>${f.status === 'cancelled' ? '—' : v ? OUT[v.outcome] || v.outcome : '<span class="sw-pill manual">대기</span>'}</td><td class="num">${v && v.observedK != null ? v.observedK : '—'}</td><td class="num">${v && v.leadHours != null ? v.leadHours + '시간' : '—'}</td></tr>`; }).join('')}</tbody></table>` : ''}`;
 }
 function swRenderKcmp() {
-  const days = (SWF.kp?.days || []).filter((d) => swMax(d.planetary.k) != null);
-  if (!days.length) { $('swKChart').innerHTML = '<div class="sw-empty">NOAA 지자기 지수를 받지 못했어요.</div>'; return; }
-  $('swKSub').textContent = `${days[0].date.slice(5)} ~ ${days[days.length - 1].date.slice(5)} · 일 최대 K · NOAA SWPC`;
+  const days = (SWF.kp?.days || []).filter((d) => swMax(d.planetary.k) != null), box = $('swKChart');
+  if (!days.length) { box.innerHTML = '<div class="sw-empty">NOAA 지자기 지수를 받지 못했습니다.</div>'; return; }
+  const md = (s) => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; }, g = (d, k) => swG(swMax(d[k].k));
+  $('swKSub').textContent = `${md(days[0].date)} ~ ${md(days[days.length - 1].date)} · NOAA SWPC`;
+  const mis = days.map((d, i) => [d, i]).filter(([d]) => g(d, 'planetary') !== g(d, 'mid')), big = days.reduce((m, d) => (swMax(d.planetary.k) > swMax(m.planetary.k) ? d : m), days[0]), f = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  $('swKInfo').innerHTML = `<div class="big"><span>등급이 어긋난 날</span><b>${mis.length}일</b><small>${days.length}일 중</small></div><div class="tx"><span>지자기 활동이 가장 컸던 날</span><h3>${md(big.date)}</h3><dl>${f('SWPC(전 지구)', `${swGt(g(big, 'planetary'))} · Kp ${swMax(big.planetary.k)}`)}${f('중위도', `${swGt(g(big, 'mid'))} · K ${swMax(big.mid.k)}`)}${f('고위도', `${swGt(g(big, 'high'))} · K ${swMax(big.high.k)}`)}${f('중위도 관측소', 'Fredericksburg 38°N')}</dl></div>`;
+  $('swKTbl').innerHTML = `<table><caption>등급이 어긋난 날</caption><thead><tr><th>날짜</th><th>SWPC(전 지구)</th><th>중위도</th><th>센터 자체</th></tr></thead><tbody>${mis.length ? mis.slice().reverse().map(([d]) => `<tr><td>${md(d.date)}</td><td><b>${swGt(g(d, 'planetary'))}</b> <span class="sw-sub">Kp ${swMax(d.planetary.k)}</span></td><td><b>${swGt(g(d, 'mid'))}</b> <span class="sw-sub">K ${swMax(d.mid.k)}</span></td><td class="sw-sub">연결 전</td></tr>`).join('') : '<tr><td colspan="4" class="sw-sub">없음</td></tr>'}</tbody></table>`;
   const SER = [['planetary', '전 지구 Kp', '#2F6FDB', ''], ['mid', '중위도', '#E8731C', ''], ['high', '고위도', '#7A8194', '5 4']];
-  const W = 900, H = 240, L = 34, Rr = 12, top = 12, bot = 28, X = (i) => L + (i + 0.5) * ((W - L - Rr) / days.length), Y = (k) => top + (1 - k / 9) * (H - top - bot);
-  let g = ''; for (let k = 0; k <= 9; k += 3) g += `<line class="grid" x1="${L}" y1="${Y(k)}" x2="${W - Rr}" y2="${Y(k)}"/><text class="ax" x="${L - 6}" y="${Y(k) + 4}" text-anchor="end">${k}</text>`;
-  g += `<line x1="${L}" y1="${Y(5)}" x2="${W - Rr}" y2="${Y(5)}" stroke="var(--danger)" stroke-dasharray="4 4"/><text class="ax" x="${W - Rr}" y="${Y(5) - 4}" text-anchor="end">K5 = G1 경보 기준</text>`;
-  days.forEach((d, i) => { if (i % 5 === 0) g += `<text class="ax" x="${X(i)}" y="${H - 8}" text-anchor="middle">${d.date.slice(5).replace('-', '/')}</text>`; });
-  const mis = days.map((d, i) => [d, i]).filter(([d]) => swG(swMax(d.planetary.k)) !== swG(swMax(d.mid.k)));
-  mis.forEach(([, i]) => { g += `<rect x="${X(i) - (W - L - Rr) / days.length / 2}" y="${top}" width="${(W - L - Rr) / days.length}" height="${H - top - bot}" fill="var(--warm-bg)"/>`; });
-  const lines = SER.map(([k, , col, dash]) => { const pts = days.map((d, i) => [i, swMax(d[k].k)]).filter(([, v]) => v != null);
-    return `<polyline points="${pts.map(([i, v]) => `${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}"/>${pts.map(([i, v]) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="2"><title>${days[i].date} · ${k === 'planetary' ? 'Kp' : 'K'} ${v}</title></circle>`).join('')}`; }).join('');
-  $('swKChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="min-width:640px">${g}${lines}</svg><div class="sw-legend2">${SER.map(([, l, c]) => `<span><i style="background:${c}"></i>${swE(l)}</span>`).join('')}<span><i style="background:var(--warm-bg);height:10px"></i>등급 어긋남</span></div>`;
-  $('swKTbl').innerHTML = `<table><caption>등급 어긋난 날 ${mis.length}일</caption><thead><tr><th>날짜</th><th>SWPC(전 지구)</th><th>중위도</th><th>센터 자체</th></tr></thead><tbody>${mis.length ? mis.slice().reverse().map(([d]) => `<tr><td>${d.date}</td><td>${swGt(swG(swMax(d.planetary.k)))} <span class="sw-sub">Kp ${swMax(d.planetary.k)}</span></td><td>${swGt(swG(swMax(d.mid.k)))} <span class="sw-sub">K ${swMax(d.mid.k)}</span></td><td class="sw-sub">연결 전</td></tr>`).join('') : '<tr><td colspan="4" class="sw-sub">없음</td></tr>'}</tbody></table>`;
-  const big = days.reduce((m, d) => (swMax(d.planetary.k) > swMax(m.planetary.k) ? d : m), days[0]);
-  $('swKInfo').innerHTML = `<b>최대 ${big.date.slice(5).replace('-', '/')}</b> · SWPC ${swGt(swG(swMax(big.planetary.k)))} · 중위도 ${swGt(swG(swMax(big.mid.k)))} · 고위도 ${swGt(swG(swMax(big.high.k)))}<br><span class="sw-sub">중위도: Fredericksburg 38°N</span>`;
+  $('swKLeg').innerHTML = SER.map(([, l, c]) => `<span><i style="background:${c}"></i>${swE(l)}</span>`).join('') + '<span><i style="background:color-mix(in srgb, var(--warm-fg) 28%, transparent);height:12px;vertical-align:-1px"></i>등급 어긋남</span>';
+  const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  const fs = parseFloat(getComputedStyle(box).fontSize), L = fs * 2, Rr = 6, top = fs, bot = fs * 2, dw = (W - L - Rr) / days.length, X = (i) => L + (i + 0.5) * dw, Y = (k) => top + (1 - k / 9) * (H - top - bot);
+  let a = mis.map(([, i]) => `<rect x="${X(i) - dw / 2}" y="${top}" width="${dw}" height="${H - top - bot}" fill="var(--warm-fg)" fill-opacity=".14"/>`).join('');
+  for (let k = 0; k <= 9; k += 3) a += `<line class="grid" x1="${L}" y1="${Y(k)}" x2="${W - Rr}" y2="${Y(k)}"/><text class="ax" x="${L - 10}" y="${Y(k) + fs * 0.36}" text-anchor="end">${k}</text>`;
+  a += `<line x1="${L}" y1="${Y(5)}" x2="${W - Rr}" y2="${Y(5)}" stroke="var(--danger)" stroke-dasharray="4 4"/><text class="ax" x="${L + 6}" y="${Y(5) - 7}">K5부터 G1 경보</text>`;
+  days.forEach((d, i) => { if (i % 5 === 0) a += `<text class="ax" x="${X(i)}" y="${H - fs * 0.5}" text-anchor="middle">${md(d.date)}</text>`; });
+  a += SER.slice().reverse().map(([k, , col, dash]) => { const p = days.map((d, i) => [i, swMax(d[k].k)]).filter(([, v]) => v != null);
+    return `<polyline points="${p.map(([i, v]) => `${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}"/>${p.map(([i, v]) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="2"><title>${days[i].date} · ${k === 'planetary' ? 'Kp' : 'K'} ${v}</title></circle>`).join('')}`; }).join('');
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 30일 일 최대 K 지수 비교">${a}</svg>`;
 }
+new ResizeObserver(() => { if (SW.s) swRenderKcmp(); }).observe($('swKChart'));
+['swRoc', 'swRel', 'swDaily'].forEach((k) => new ResizeObserver(() => { if (SW.s) swRenderScore(); }).observe($(k)));
 
-// ---- 분야 ANA 협의: 게시판 글 · 에이전트 상태 · 사람이 묻기 ----
 const SWT = { msgs: [], agents: [], t: null };
 const SW_AGCOL = { 'ana-solar': 'var(--dR)', 'ana-helio': 'var(--dG)', 'ana-radiation': 'var(--dS)', 'ana-iono': 'var(--dI)', 'ana-geomag': 'var(--dG)' };
-const SW_KIND = { ask: '질문', answer: '답', conclusion: '결론', note: '알림', brief: '예보 전 협의', system: '서버' };
+const SW_KIND = { ask: '질문', answer: '답', conclusion: '결론', note: '알림', brief: '예보 전 협의', system: '서버', digest: '자료 요약' };
 function swAgName(id) { return (SWT.agents.find((a) => a.id === id) || {}).name || (id === 'system' ? '서버' : id === 'person' ? '사람' : id); }
 function swThreadHtml(msgs) {
   if (!msgs.length) return '<div class="sw-empty">없음</div>';
   const E = swBy('events');
-  return msgs.map((m) => `<div class="sw-msg ${m.re ? 'reply' : ''}" style="--dc:${SW_AGCOL[m.from] || 'var(--line)'}"><div class="mh"><b>${swE(swAgName(m.from))}</b>${swNatTag('talk', m)}<span class="k ${m.kind}">${SW_KIND[m.kind] || m.kind}</span>${m.to.length ? `→ ${m.to.map((x) => swE(swAgName(x))).join(', ')}` : ''}<span>${swShort(m.at)} UTC</span>${m.event && E.get(m.event) ? `<span data-swgo="${swE(m.event)}" style="cursor:pointer;text-decoration:underline">${swE(E.get(m.event).title)}</span>` : ''}</div>${swE(m.text).replace(/\n/g, '<br>')}</div>`).join('');
+  return msgs.map((m) => `<div class="sw-msg ${m.re ? 'reply' : ''}" style="--dc:${SW_AGCOL[m.from] || 'var(--line)'}"><div class="mh"><b>${swE(swAgName(m.from))}</b>${m.kind === 'digest' ? '' : swNatTag('talk', m)}<span class="k ${m.kind}">${SW_KIND[m.kind] || m.kind}</span>${m.to.length ? `→ ${m.to.map((x) => swE(swAgName(x))).join(', ')}` : ''}<span>${swShort(m.at)} UTC</span>${m.event && E.get(m.event) ? `<span data-swgo="${swE(m.event)}" style="cursor:pointer;text-decoration:underline">${swE(E.get(m.event).title)}</span>` : ''}</div><div class="sw-fmt">${swFmt(m.text)}</div></div>`).join('');
 }
 function swRenderTalk() {
+  swTalkBadge();
   if (!SW.s) return;
   $('swAgents').innerHTML = SWT.agents.map((a) => `<span class="sw-agent ${a.alive ? (a.pending ? 'busy' : 'on') : ''}" title="${a.alive ? '떠 있음' : '꺼짐'}"><i></i>${swE(a.name)}<small>${a.alive ? (a.pending ? '깨우는 중' : a.lastSaid ? `마지막 글 ${swShort(a.lastSaid)}` : '대기') : '꺼짐'}</small></span>`).join('');
   const alive = SWT.agents.filter((a) => a.alive).length;
   $('swTalkNote').textContent = `${alive}/${SWT.agents.length} 대기`;
   const sel = $('swTalkTo'), cur = sel.value;
-  sel.innerHTML = `<option value="all">모든 분야 ANA</option>${SWT.agents.map((a) => `<option value="${a.id}" ${a.id === cur ? 'selected' : ''}>${swE(a.name)}</option>`).join('')}`; if (cur) sel.value = cur;
+  sel.innerHTML = `<option value="all">전체 에이전트</option>${SWT.agents.map((a) => `<option value="${a.id}" ${a.id === cur ? 'selected' : ''}>${swE(a.name)}</option>`).join('')}`; if (cur) sel.value = cur;
   // 최근 스레드: 시작 글 기준으로 묶어 최신 순
   const byId = new Map(SWT.msgs.map((m) => [m.id, m])), root = (m) => { let r = m; while (r.re && byId.get(r.re)) r = byId.get(r.re); return r.id; };
   const groups = new Map(); for (const m of SWT.msgs) { const k = root(m); (groups.get(k) || groups.set(k, []).get(k)).push(m); }
@@ -6307,10 +6732,10 @@ $('swTalkForm').addEventListener('submit', async (e) => {
   e.preventDefault(); const text = $('swTalkText').value.trim(); if (!text) return;
   const to = $('swTalkTo').value === 'all' ? SWT.agents.map((a) => a.id) : [$('swTalkTo').value];
   const r = await fetch('/api/talk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from: 'person', to, kind: 'ask', text, event: '' }) }).then((x) => x.json()).catch(() => ({}));
-  if (r.ok) { $('swTalkText').value = ''; swLoadTalk(); }
+  if (r.ok) { $('swTalkText').value = ''; swFit($('swTalkText')); swLoadTalk(); }
 });
 $('swBriefBtn').onclick = async () => { await fetch('/api/sw/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {}); swLoadTalk(); };
-clearInterval(SWT.t); SWT.t = setInterval(() => { if (document.querySelector('#workView.on') || $('workView').classList.contains('on')) swLoadTalk(); }, 15000);
+clearInterval(SWT.t); SWT.t = setInterval(() => { if ($('workView').classList.contains('on')) swLoadTalk(); }, 15000);
 
 // ---- ANA에게 묻기 (대화형): 맥락 칩 · 둥근 입력창 · 질문 추천 CTA · 답은 창 안에 ----
 const SWC = { conv: {}, ctx: { dash: 'overview', insight: 'overview', event: '' }, pop: '', lastQ: {} };
@@ -6340,9 +6765,9 @@ function swSuggestAll(where) {
 function swConvHtml(where) {
   const conv = SWC.conv[where] || [];
   if (!conv.length) return '';
-  return conv.map((m) => m.role === 'me' ? `<div class="sw-b me"><span class="cx">${swE(m.ctx)}</span>${swE(m.text)}</div>`
+  return conv.map((m) => m.role === 'me' ? `<div class="sw-b me"><span class="cx">${swE(m.ctx)}</span><div class="sw-fmt">${swFmt(m.text)}</div></div>`
     : m.role === 'wait' ? '<div class="sw-typing" aria-label="답을 기다리는 중"><i></i><i></i><i></i></div>'
-    : `<div class="sw-b ana">${swE(m.text)}${m.note ? `<span class="src">${swE(m.note)}</span>` : ''}</div>`).join('');
+    : `<div class="sw-b ana"><div class="sw-fmt">${swFmt(m.text)}</div>${m.note ? `<span class="src">${swE(m.note)}</span>` : ''}</div>`).join('');
 }
 function swRenderAsk() {
   document.querySelectorAll('#swArea .sw-askbox').forEach((box) => {
@@ -6352,7 +6777,7 @@ function swRenderAsk() {
       <div class="sw-conv" data-swconv="${where}">${swConvHtml(where)}</div>
       <div class="sw-compwrap">
         <button type="button" class="sw-cta" data-swcta="${where}" aria-expanded="${SWC.pop === where + ':sug'}">💡 질문 추천${sg.follow.length ? ` <small>· 후속 ${sg.follow.length}</small>` : ''}</button>
-        ${SWC.pop === where + ':sug' ? `<div class="sw-pop" role="menu">${sg.follow.length ? `<h5>이어서 물어보기</h5>${sg.follow.map((q) => `<button type="button" data-swq="${swE(q)}" data-where="${where}">↪ ${swE(q)}</button>`).join('')}<button type="button" data-swtalk="${where}">🛰 분야 ANA들에게도 물어보기 <small>— 협의 게시판으로 보내요</small></button>` : ''}<h5>자주 묻는 질문</h5>${sg.faq.map((q) => `<button type="button" data-swq="${swE(q)}" data-where="${where}">${swE(q)}</button>`).join('')}</div>` : ''}
+        ${SWC.pop === where + ':sug' ? `<div class="sw-pop" role="menu">${sg.follow.length ? `<h5>이어서 물어보기</h5>${sg.follow.map((q) => `<button type="button" data-swq="${swE(q)}" data-where="${where}">↪ ${swE(q)}</button>`).join('')}<button type="button" data-swtalk="${where}">🛰 분야 에이전트들에게도 물어보기 <small>— 협의 게시판으로 보내요</small></button>` : ''}<h5>자주 묻는 질문</h5>${sg.faq.map((q) => `<button type="button" data-swq="${swE(q)}" data-where="${where}">${swE(q)}</button>`).join('')}</div>` : ''}
         ${SWC.pop === where + ':ctx' ? `<div class="sw-pop" role="menu"><h5>맥락 고르기</h5>${swCtxOptions().map(([k, l]) => `<button type="button" class="${k === key ? 'on' : ''}" data-swctx="${swE(k)}" data-where="${where}">${swE(l)}</button>`).join('')}</div>` : ''}
         <form class="sw-comp" data-swform="${where}">
           ${where === 'event' ? '<span class="ib" aria-hidden="true">＋</span>' : `<button type="button" class="ib" data-swctxbtn="${where}" aria-label="맥락 고르기">＋</button>`}
@@ -6393,7 +6818,7 @@ document.addEventListener('click', (e) => {
   const q = e.target.closest('#swArea [data-swq]'); if (q) { swAskChat(q.dataset.where, q.dataset.swq); return; }
   const tk = e.target.closest('#swArea [data-swtalk]'); if (tk) { const w = tk.dataset.swtalk, last = SWC.lastQ[w] || ''; SWC.pop = '';
     fetch('/api/talk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from: 'person', to: SWT.agents.map((a) => a.id), kind: 'ask', event: swCtxKey(w).startsWith('ev:') ? swCtxKey(w).slice(3) : '', text: `${last} (맥락: ${swCtxLabel(swCtxKey(w))})` }) })
-      .then(() => { (SWC.conv[w] ||= []).push({ role: 'ana', text: '분야 ANA들에게 보냈어요 → 분야 ANA 협의' }); swRenderAsk(); swLoadTalk(); }); return; }
+      .then(() => { (SWC.conv[w] ||= []).push({ role: 'ana', text: '분야 에이전트들에게 보냈어요 → 에이전트 협의' }); swRenderAsk(); swLoadTalk(); }); return; }
   const cl = e.target.closest('#swArea [data-swcclear]'); if (cl) { SWC.conv[cl.dataset.swcclear] = []; swRenderAsk(); return; }
   if (SWC.pop && !e.target.closest('#swArea .sw-compwrap')) { SWC.pop = ''; swRenderAsk(); }
 });
@@ -6411,7 +6836,7 @@ const SW_DL = {
 };
 let swDlOpen = '';
 function swRenderDl() { document.querySelectorAll('#swArea .sw-dl').forEach((el) => { const k = el.dataset.swdl;
-  el.innerHTML = `<button type="button" data-swdlbtn="${k}" aria-expanded="${swDlOpen === k}">⬇ 내려받기</button>${swDlOpen === k ? `<div class="sw-pop" role="menu">${SW_DL[k].map(([f, l]) => `<button type="button" data-swdlgo="${k}:${f}">${swE(l)}</button>`).join('')}</div>` : ''}`; }); }
+  el.innerHTML = `<button type="button" data-swdlbtn="${k}" aria-expanded="${swDlOpen === k}">내려받기</button>${swDlOpen === k ? `<div class="sw-pop" role="menu">${SW_DL[k].map(([f, l]) => `<button type="button" data-swdlgo="${k}:${f}">${swE(l)}</button>`).join('')}</div>` : ''}`; }); }
 function swSave(name, body, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
 const swCsv = (rows) => '﻿' + rows.map((r) => r.map((v) => { const x = v == null ? '' : String(v); return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; }).join(',')).join('\r\n');
 function swDoc(title, html) {   // Word·한글에서 열리는 HTML 문서
@@ -6430,7 +6855,7 @@ function swDlGo(k, fmt) {
     const html = `<h1>우주환경 예보 · ${dr.day}</h1><p class="m">우주항공청 우주환경센터 · 자료로 만든 초안(예보관 확인 전) · 만든 시각 ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC</p>
       ${k === 'fcst' ? `<h2>분야별 예보</h2><table><tr><th>분야</th><th>등급</th><th>예보문</th><th>근거</th></tr>${general.map((g) => `<tr><td>${swE(g.code)} ${swE(g.name)}</td><td><b>${swE(g.lv)}</b></td><td>${swE(g.text)}</td><td class="m">${swE(g.src)}</td></tr>`).join('')}</table>` : ''}
       <h2>수요자별 예보문</h2>${pick.map((x) => { const t = aud(x.id); return `<h3>${swE(t.title)}</h3><p class="m">걱정하는 영향: ${swE(x.concerns)}</p><ul>${t.lines.map((l) => `<li>${swE(l)}</li>`).join('')}</ul>`; }).join('')}`;
-    return swSave(`우주환경_예보_${dr.day}${k === 'svc' && fmt === 'doc' ? '_' + (pick[0]?.name || '') : ''}.doc`, swDoc(`우주환경 예보 ${dr.day}`, html), 'application/msword');
+    return swSave(`우주환경_예보_${dr.day}${k === 'svc' ? '_' + (fmt === 'doc' ? pick[0]?.name || '' : '모든 수요자') : ''}.doc`, swDoc(`우주환경 예보 ${dr.day}`, html), 'application/msword');
   }
   if (k === 'kcmp' && fmt === 'csv') { const rows = [['날짜', 'SWPC 전 지구 Kp 최대', 'SWPC 등급', '중위도 K 최대', '중위도 등급', '고위도 K 최대', '등급 어긋남']];
     for (const d of (SWF.kp?.days || [])) { const a = swMax(d.planetary.k), b = swMax(d.mid.k), c = swMax(d.high.k); rows.push([d.date, a, swGt(swG(a)), b, swGt(swG(b)), c, swG(a) !== swG(b) ? '예' : '']); }
@@ -6447,7 +6872,7 @@ function swDlGo(k, fmt) {
     const on = (l) => (S[l] || []).filter((x) => x.event === e.id), DS = swBy('datasets'), MM = swBy('models'), talk = SWT.msgs.filter((m) => m.event === e.id);
     const sec = [['관측 기록', on('observations').map((o) => `${o.title} · ${o.value || ''} · ${DS.get(o.dataset)?.name || o.dataset} · ${o.at}`)], ['모델 결과', on('modelRuns').map((r) => `${r.title} · ${r.result} · ${MM.get(r.model)?.name || r.model}`)],
       ['예보 · 경보', on('forecasts').map((f) => `${f.title} · ${f.level || ''}`)], ['검증', on('verifications').map((v) => `${v.title}${v.leadHours != null ? ` · 리드타임 ${v.leadHours}시간` : ''}`)],
-      ['인사이트', (S.insights || []).filter((i) => (i.events || []).includes(e.id)).map((i) => `${i.title} — ${i.evidence || ''}`)], ['분야 ANA 협의', talk.map((m) => `${swAgName(m.from)}: ${m.text}`)]];
+      ['인사이트', (S.insights || []).filter((i) => (i.events || []).includes(e.id)).map((i) => `${i.title} — ${i.evidence || ''}`)], ['에이전트 협의', talk.map((m) => `${swAgName(m.from)}: ${m.text}`)]];
     const name = `이벤트_${String(e.startAt).slice(0, 10)}_${e.title.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40)}`;
     if (fmt === 'txt') return swSave(name + '.txt', `${e.title}\n${e.startAt} · 등급 ${e.scale || '—'} · 출처 ${e.sample ? '예시' : e.source || ''}\n${e.summary || ''}\n\n${sec.map(([h, l]) => `■ ${h}\n${l.length ? l.map((x) => '- ' + x).join('\n') : '- 없음'}`).join('\n\n')}\n`, 'text/plain;charset=utf-8');
     return swSave(name + '.doc', swDoc(e.title, `<h1>${swE(e.title)}</h1><p class="m">${swE(e.startAt)} · 등급 ${swE(e.scale || '—')} · 출처 ${swE(e.sample ? '예시 데이터' : e.source || '')}</p><p>${swE(e.summary || '')}</p>${sec.map(([h, l]) => `<h2>${h}</h2>${l.length ? `<ul>${l.map((x) => `<li>${swE(x)}</li>`).join('')}</ul>` : '<p class="m">없음</p>'}`).join('')}`), 'application/msword'); }
@@ -6488,18 +6913,24 @@ async function swRenderSrc() {
   out.push(['태양 영상(SDO)', sunH == null ? 'unk' : sunH <= 3 ? 'ok' : 'late', sunH == null ? '받지 못함' : fmt(sunH)]);
   out.push(['지구 사진(EPIC)', earthH == null ? 'unk' : earthH <= 48 ? 'ok' : 'late', earthH == null ? '받지 못함' : `촬영 ${fmt(earthH)}`]);
   out.push(['센터 자료(지자기·TEC·KIDA)', 'unk', '연결 전']);
-  const T = { ok: '정상', late: '지연', unk: '모름' };
-  $('swSrcBar').innerHTML = out.map(([n, st, d]) => `<span class="sw-src ${st}" title="${T[st]}"><i></i><b>${swE(n)}</b> ${T[st]}${d ? ' · ' + swE(d) : ''}</span>`).join('');
+  const T = { ok: '정상', late: '지연', unk: '자료 없음' };
+  $('swSrcBar').innerHTML = out.map(([n, st, d]) => `<span class="${st}">${swE(n)} ${st === 'unk' ? swE(d || T.unk) : T[st] + (d ? ' · ' + swE(d) : '')}</span>`).join('');
   swRenderOps();
 }
-function swRenderOps() {
-  const o = SWT.ops; if (!o) return; const h = (x) => (x == null ? '—' : x < 1 ? `${Math.round(x * 60)}분` : `${x.toFixed(1)}시간`);
-  const ag = Object.values(o.agents || {});
-  $('swOps').innerHTML = `<table><caption>운영 지표</caption><thead><tr><th>항목</th><th class="num">값</th></tr></thead><tbody>
-    <tr><td>승인 대기 중인 제안</td><td class="num">${o.proposals.pending}건${o.proposals.oldestPendingH != null ? ` · 가장 오래된 것 ${h(o.proposals.oldestPendingH)}` : ''}</td></tr>
-    <tr><td>승인·거절까지 걸린 평균 시간</td><td class="num">${h(o.proposals.avgWaitH)} (${o.proposals.decided}건)</td></tr>
-    ${ag.map((a) => `<tr><td>${swE(a.name)} · 최근 7일</td><td class="num">깨움 ${a.wakes7d}회 · 글 ${a.said7d}개</td></tr>`).join('')}</tbody></table>`;
-}
+function swRenderOps() {}   // 운영 지표는 대시보드에서 뺐다
+// 에이전트 협의 레이어: 왼쪽 아래 버튼으로 열고 닫는다. Esc와 바깥 누르기로도 닫힌다
+function swTalkOpen(on) { $('swTalkPop').hidden = !on; if (on) { swLoadTalk(); try { localStorage.setItem('sw-talk-seen', new Date().toISOString()); } catch {} } swTalkBadge(); $('swTalkFab').setAttribute('aria-expanded', String(on)); (on ? $('swTalkText') : $('swTalkFab')).focus({ preventScroll: true }); }
+$('swTalkFab').onclick = () => swTalkOpen($('swTalkPop').hidden);
+$('swTalkClose').onclick = () => swTalkOpen(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('swTalkPop').hidden) swTalkOpen(false); });
+// 메뉴 접기와 펴기: 고른 상태를 기억한다
+function swNavMin(on) { document.documentElement.classList.toggle('nav-min', on); const b = $('navTg'); b.setAttribute('aria-expanded', String(!on)); b.setAttribute('aria-label', on ? '메뉴 펴기' : '메뉴 접기'); b.title = on ? '메뉴 펴기' : '메뉴 접기'; try { localStorage.setItem('sw-nav-min', on ? '1' : ''); } catch {} }
+$('navTg').onclick = () => swNavMin(!document.documentElement.classList.contains('nav-min'));
+swNavMin((() => { try { return !!localStorage.getItem('sw-nav-min'); } catch { return false; } })());
+// 다크 모드: 앱의 테마 설정(설정 › Theme)과 같은 값을 쓴다
+function swThemeSync() { $('themeTg').setAttribute('aria-checked', String(document.documentElement.dataset.mode === 'dark')); }
+$('themeTg').onclick = () => { const k = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ana-theme', k); } catch {} window.anaTheme && window.anaTheme(); swThemeSync(); setTimeout(() => { swRenderTimeline(); sw3dDraw(); }, 30); };
+new MutationObserver(swThemeSync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] }); swThemeSync();
 // 이벤트 처리 단계: 감지 → 분야 판단 → 예보·경보 → 검증
 function swStages(e) {
   const S = SW.s, on = (l) => (S[l] || []).filter((x) => x.event === e.id);
@@ -6535,6 +6966,10 @@ function swRenderPlan() {
         ${SWP.view ? '' : `<form class="sw-cmtform" data-swpcm="${swE(x.id)}"><input placeholder="검토 의견"><button type="submit">남기기</button></form>`}</div></section>`;
   }).join('') : '<div class="card sw-psec">기획서가 아직 없어요.</div>');
 }
+function swPlanSpy() { const p = document.querySelector('[data-subsec="plan"]'); if (!p || p.hidden) return; const y = p.querySelector('.sw-head').offsetHeight + 40, l = [...document.querySelectorAll('#swPlanBody .sw-psec[id]')]; if (!l.length) return;
+  const r = l[l.length - 1].getBoundingClientRect(), id = (r.bottom <= innerHeight + 2 ? l[l.length - 1] : l.filter((x) => x.getBoundingClientRect().top <= y).pop() || l[0]).id;
+  document.querySelectorAll('#swPlanToc a').forEach((a) => { const on = a.getAttribute('href') === '#' + id; if (on && !a.classList.contains('on')) { const t = $('swPlanToc'); if (a.offsetTop < t.scrollTop || a.offsetTop + a.offsetHeight > t.scrollTop + t.clientHeight) t.scrollTop = a.offsetTop - 80; } a.classList.toggle('on', on); }); }
+document.addEventListener('scroll', swPlanSpy, { capture: true, passive: true }); new ResizeObserver(swPlanSpy).observe($('swPlanBody'));
 async function swPlanPost(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json()).catch(() => ({})); return r; }
 const swPlanAsk = (sec, mode) => {
   const x = swPlanSecs().find((k) => k.id === sec), api = 'http://127.0.0.1:8809';
@@ -6546,12 +6981,12 @@ const swPlanAsk = (sec, mode) => {
 };
 function swPlanDocHtml() {
   const d = SWP.d, secs = swPlanSecs();
-  return swDoc(d.title || '기획서', `<h1>${swE(d.title || '기획서')}</h1><p class="m">${d.current ? `${d.current.v}판 · ${d.current.at.slice(0, 10)}` : ''}</p>${secs.map((x) => `<h2>${swE(swSecNo(x.id))} ${swE(x.title)}</h2>${mdHtml(x.md).replace(/<img[^>]*src="\/uploads\/([^"]+)"[^>]*>/g, (m, f) => `<img src="${location.origin}/uploads/${f}" style="max-width:100%">`)}`).join('')}`);
+  return swDoc(d.title || '기획서', `<h1>${swE(d.title || '기획서')}</h1><p class="m">${d.current ? `${d.current.v}판 · ${d.current.at.slice(0, 10)}` : ''}</p>${secs.map((x) => `<h2>${swE(swSecNo(x.id))} ${swE(x.title)}</h2>${mdHtml(x.md).replace(/<img[^>]*src="\/uploads\/([^"]+)"[^>]*>/g, (m, f) => `<img src="/uploads/${encodeURIComponent('우주환경플랫폼_전체시스템구조_v0.5.png')}" style="max-width:100%">`)}`).join('')}`);
 }
 document.addEventListener('click', async (e) => {
   const t = (sel) => e.target.closest(`#swArea ${sel}`);
   let b;
-  if ((b = t('[data-swptoc]'))) { e.preventDefault(); document.getElementById(`plan-${b.dataset.swptoc}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if ((b = t('[data-swptoc]'))) { e.preventDefault(); document.getElementById(`plan-${b.dataset.swptoc}`)?.scrollIntoView({ block: 'start' }); return; }
   if ((b = t('[data-swpedit]'))) { SWP.edit = SWP.edit === b.dataset.swpedit ? '' : b.dataset.swpedit; swRenderPlan(); return; }
   if ((b = t('[data-swpcancel]'))) { SWP.edit = ''; swRenderPlan(); return; }
   if ((b = t('[data-swpsave]'))) { const id = b.dataset.swpsave, md = document.querySelector(`#swArea [data-swped="${id}"]`).value, note = document.querySelector(`#swArea [data-swpnote="${id}"]`).value.trim();
@@ -6578,11 +7013,78 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('#swArea [data-swdom]');
   if (a) { SW.dom = a.dataset.swdom; SW.sel = SW.dom; swRenderDoms(); swRenderMap(); swRenderDetail(); swRenderGaps(); return; }
   const b = e.target.closest('#swArea [data-swsel]');
-  if (b) { const id = b.dataset.swsel; SW.sel = SW.sel === id ? '' : id; swRenderMap(); swRenderDetail(); }
+  if (b) { const id = b.dataset.swsel; SW.sel = SW.sel === id ? '' : id; swRenderMap(); swRenderDetail(); swRenderGaps(); }
 });
 const swBaseRenderWork = renderWork;
 renderWork = function () { swBaseRenderWork(); swRefresh(); };
 swRefresh();
+
+
+// ---- 채팅 자동 서식: '- ' 또는 '* '로 줄을 시작하면 글머리표(•), '1. '은 번호. Shift+Enter로 다음 줄에 이어 붙고, 빈 항목에서 한 번 더 누르면 끝난다 ----
+function swFit(t) { if (!t || t.id === 'input') return; t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; }
+function swAutoFmt(e) {
+  const t = e.target; if (!t || t.tagName !== 'TEXTAREA' || !t.closest('#swArea .sw-talkform, #swArea .sw-comp, .composer, #inputwrap') || e.isComposing) return;
+  const v = t.value, at = t.selectionStart; if (at !== t.selectionEnd) return;
+  const ls = v.lastIndexOf('\n', at - 1) + 1, line = v.slice(ls, at), set = (nv, pos) => { t.value = nv; t.setSelectionRange(pos, pos); };
+  if (e.inputType === 'insertText' && e.data === ' ' && /^\s*[-*] $/.test(line)) { const ind = line.match(/^\s*/)[0]; set(v.slice(0, ls) + ind + '• ' + v.slice(at), ls + ind.length + 2); }
+  else if (e.inputType === 'insertText' && e.data === '>' && v.slice(at - 2, at) === '->') set(v.slice(0, at - 2) + '→' + v.slice(at), at - 1);
+  else if (e.inputType === 'insertLineBreak' || (e.inputType === 'insertText' && e.data == null) || e.inputType === 'insertParagraph') {
+    const ps = v.lastIndexOf('\n', at - 2) + 1, prev = v.slice(ps, at - 1), mb = prev.match(/^(\s*)• (.*)$/), mn = prev.match(/^(\s*)(\d+)\. (.*)$/);
+    if (mb && !mb[2].trim() || mn && !mn[3].trim()) set(v.slice(0, ps) + v.slice(at), ps);   // 빈 항목에서 줄바꿈 → 목록 끝
+    else if (mb) set(v.slice(0, at) + mb[1] + '• ' + v.slice(at), at + mb[1].length + 2);
+    else if (mn) { const s = `${mn[1]}${+mn[2] + 1}. `; set(v.slice(0, at) + s + v.slice(at), at + s.length); }
+  }
+  swFit(t);
+}
+document.addEventListener('input', swAutoFmt, true);
+// 글을 보여 줄 때: 글머리표·번호 줄은 목록으로, **굵게**는 굵게
+function swFmt(text) {
+  const out = []; let list = null;
+  const inl = (s) => swE(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const close = () => { if (list) { out.push(`<${list.t}>${list.items.map((x) => `<li>${x}</li>`).join('')}</${list.t}>`); list = null; } };
+  for (const ln of String(text || '').split('\n')) {
+    const b = ln.match(/^\s*(?:•|-|\*)\s+(.*)$/), n = ln.match(/^\s*\d+[.)]\s+(.*)$/), t = b ? 'ul' : n ? 'ol' : '';
+    if (t) { if (!list || list.t !== t) { close(); list = { t, items: [] }; } list.items.push(inl((b || n)[1])); }
+    else { close(); if (ln.trim()) out.push(`<p>${inl(ln)}</p>`); }
+  }
+  close(); return out.join('');
+}
+// 협의 창 입력: Enter 보내기, Shift+Enter 줄바꿈
+$('swTalkText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('swTalkForm').requestSubmit(); } });
+// 협의 창: 어느 Work 화면에서든 떠 있는 창. 머리줄을 끌어 옮기고, 오른쪽 아래 손잡이로 크기를 바꾼다. 위치와 크기는 기억한다(손잡이를 두 번 누르면 처음대로)
+(() => {
+  const pop = $('swTalkPop'), fab = $('swTalkFab'), h = $('swTalkRsz'), K = 'sw-talk-win';
+  document.querySelector('#swArea .sw-side').insertBefore(fab, $('themeTg')); $('swArea').append(pop);   // 왼쪽 메뉴 안의 버튼으로 — 3D 칸과 떨어져 모든 Work 화면에서 같은 자리
+  let st = null; try { st = JSON.parse(localStorage.getItem(K) || 'null'); } catch {}
+  const save = () => { try { st ? localStorage.setItem(K, JSON.stringify(st)) : localStorage.removeItem(K); } catch {} };
+  const top0 = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 52) + 8;
+  const place = () => {   // 화면 안에 들어오게 맞춘다
+    if (!st) { ['left', 'top', 'width', 'height', 'bottom', 'max-width', 'max-height'].forEach((k) => pop.style.removeProperty(k)); return; }
+    const W = innerWidth, H = innerHeight, w = Math.min(Math.max(360, st.w), W - 16), ht = Math.min(Math.max(320, st.h), H - top0() - 8);
+    const x = Math.min(Math.max(8, st.x), W - w - 8), y = Math.min(Math.max(top0(), st.y), H - ht - 8);
+    Object.assign(pop.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${ht}px`, bottom: 'auto', maxWidth: 'none', maxHeight: 'none' });
+  };
+  const cur = () => { const r = pop.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+  place(); addEventListener('resize', place);
+  let g = null;
+  const start = (e, kind) => { e.preventDefault(); g = { kind, sx: e.clientX, sy: e.clientY, ...cur() }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = (e) => { if (!g) return; const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+    st = g.kind === 'move' ? { x: g.x + dx, y: g.y + dy, w: g.w, h: g.h } : { x: g.x, y: g.y, w: g.w + dx, h: g.h + dy }; place(); };
+  const end = () => { if (!g) return; g = null; st = cur(); save(); };
+  const ph = pop.querySelector('.ph');
+  ph.addEventListener('pointerdown', (e) => { if (!e.target.closest('button, select, a')) start(e, 'move'); });
+  h.addEventListener('pointerdown', (e) => start(e, 'size'));
+  for (const el of [ph, h]) { el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
+  h.addEventListener('dblclick', () => { st = null; save(); place(); });
+})();
+
+// 협의 버튼의 숫자: 창을 마지막으로 연 뒤 에이전트가 쓴 글 수
+function swTalkBadge() {
+  const b = $('swTalkFabN'); if (!b || typeof SWT === 'undefined') return;
+  let seen = ''; try { seen = localStorage.getItem('sw-talk-seen') || ''; } catch {}
+  const n = $('swTalkPop').hidden ? (SWT.msgs || []).filter((m) => ['ana-solar', 'ana-helio', 'ana-radiation', 'ana-iono', 'ana-geomag'].includes(m.from) && String(m.at) > seen).length : 0;
+  b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+}
 </script>
 </body>
 </html>
